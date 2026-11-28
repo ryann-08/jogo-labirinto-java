@@ -153,18 +153,18 @@ public class Mapa {
 
     // Consulta objetos em determinada posição
 
-    public Coisa oQueTem(int linha, int coluna) {
-
+    public List <Coisa> oQueTem(int linha, int coluna) {
+        List <Coisa> encontrados = new ArrayList<>();
         for (Coisa coisa : coisas) {
 
             if (coisa.getLinha() == linha
                     && coisa.getColuna() == coluna) {
 
-                return coisa;
+               encontrados.add(coisa);
             }
         }
 
-        return null;
+        return List.copyOf(encontrados);
     }
 
 
@@ -201,14 +201,14 @@ public class Mapa {
 
     // Remove um objeto do mapa
 
-    public void remover(Coisa coisa) {
+    public boolean remover(Coisa coisa) {
 
         Objects.requireNonNull(
                 coisa,
                 "O objeto não pode ser null."
         );
 
-        coisas.remove(coisa);
+        return coisas.remove(coisa);
     }
 
 
