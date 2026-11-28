@@ -25,12 +25,19 @@ public class GerenciadorPartida {
         this.indiceHistorico = 0;
     }
 
-    //  Metodo chamado quando o jogador sofre dano (perde uma vida)
-    public void perderVida() {
+    //  Metodo quando o boneco encosta no espinho (tira 1 vida)
+    public void colidirComEspinho() {
         if (vidas > 0) {
             vidas--;
         }
     }
+    //Metodo quando colidico o fantasminha e tira (2 vidas)
+    public void colidirFantasma(){
+        if (vidas > 0){
+            vidas -= 2;
+        }
+    }
+
     //Metodo para adicionar pontos com base no item coletado
     public void coletarItem(String tipoItem){
         if (tipoItem.equals("bolinha_pequena")){
