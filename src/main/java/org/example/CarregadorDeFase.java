@@ -14,6 +14,7 @@ import java.util.Objects;
 
 public class CarregadorDeFase {
 
+    // Referência à fábrica (padrão Factory) que sabe instanciar os objetos a partir de caracteres
     private final FabricaDeCoisas fabrica;
 
 
@@ -31,7 +32,7 @@ public class CarregadorDeFase {
     // Método principal: carrega um arquivo e retorna um Mapa
 
     public Mapa carregar(String nomeDoArquivo) {
-
+        // isBlank() verifica se a string está vazia ("") ou contém apenas espaços em branco ("   ")
         if (nomeDoArquivo == null || nomeDoArquivo.isBlank()) {
 
             throw new IllegalArgumentException(
@@ -39,9 +40,10 @@ public class CarregadorDeFase {
             );
         }
 
+        // Monta o caminho dentro da pasta src/main/resources/fases/
         String caminho = "/fases/" + nomeDoArquivo;
 
-        // Procura o arquivo dentro dos recursos do projeto
+        // Carrega o arquivo como fluxo de bytes a partir do classpath (funciona mesmo após empacotar em .jar)
 
         InputStream input = getClass().getResourceAsStream(caminho);
 
@@ -54,7 +56,7 @@ public class CarregadorDeFase {
 
         List<String> linhasArquivo = new ArrayList<>();
 
-        // Leitura preservando os espaços existentes nas linhas
+        // Try-with-resources: abre o leitor de texto em UTF-8 e garante o fechamento automático do recurso
 
         try (
                 BufferedReader reader = new BufferedReader(
@@ -65,6 +67,7 @@ public class CarregadorDeFase {
                 )
         ) {
 
+            // Lê o arquivo linha por linha até atingir o fim (quando readLine retorna null)
             String linha;
 
             while ((linha = reader.readLine()) != null) {
@@ -74,6 +77,7 @@ public class CarregadorDeFase {
 
         } catch (IOException e) {
 
+            // Encapsula erro de entrada/saída em uma exceção não checada mantendo a causa original
             throw new IllegalStateException(
                     "Erro ao ler o arquivo de fase: " + nomeDoArquivo,
                     e
@@ -84,6 +88,7 @@ public class CarregadorDeFase {
 
         int linhas = linhasArquivo.size();
 
+        // Valida regras do arquivo antes de alocar memória para matrizes e objetos
         int colunas = validarArquivo(linhasArquivo, nomeDoArquivo);
 
         boolean[][] paredes = new boolean[linhas][colunas];
@@ -93,7 +98,7 @@ public class CarregadorDeFase {
         Posicao posicaoInicial = null;
 
 
-        // Interpretação dos símbolos do arquivo
+        // Percorre cada linha e cada caractere (coluna) do texto lido
 
         for (int linha = 0; linha < linhas; linha++) {
 
@@ -101,45 +106,45 @@ public class CarregadorDeFase {
 
             for (int coluna = 0; coluna < colunas; coluna++) {
 
-                char simbolo = conteudoLinha.charAt(coluna);
+                char simbolo = conteudoLinha.charAt(coluna);    // Pega o caractere na coordenada atual
 
                 switch (simbolo) {
 
                     case '#' -> {
 
-                        // Parede
+                        // Marca célula como parede
 
                         paredes[linha][coluna] = true;
                     }
 
                     case 'J' -> {
 
-                        // Posição inicial do jogador
+                        // Registra onde o jogador nasce
 
                         posicaoInicial = new Posicao(linha, coluna);
-
+                        // O chão sob o jogador é livre
                         paredes[linha][coluna] = false;
                     }
 
                     case ' ' -> {
 
-                        // Chão vazio
+                        // Espaço vazio representa corredor livre
 
                         paredes[linha][coluna] = false;
                     }
 
                     case '.', '^', 'S', 'I' -> {
 
-                        // Cria o objeto por meio da fábrica
+                        paredes[linha][coluna] = false; // Chão sob os objetos também é livre
 
-                        paredes[linha][coluna] = false;
-
+                        // Delega à fábrica a criação da subclasse correta de Coisa
                         Coisa coisa = fabrica.criar(
                                 simbolo,
                                 linha,
                                 coluna
                         );
 
+                        // Garante que a fábrica cumpriu o contrato e não retornou null
                         if (coisa == null) {
 
                             throw new IllegalStateException(
@@ -149,6 +154,7 @@ public class CarregadorDeFase {
                             );
                         }
 
+                        // Garante que o objeto foi criado exatamente na coordenada solicitada
                         if (coisa.getLinha() != linha
                                 || coisa.getColuna() != coluna) {
 
@@ -157,12 +163,12 @@ public class CarregadorDeFase {
                             );
                         }
 
-                        coisas.add(coisa);
+                        coisas.add(coisa);  // Adiciona o objeto validado à lista da fase
                     }
 
                     default -> {
 
-                        // Não deveria ocorrer após a validação
+                        // Proteção extra caso algum símbolo não previsto passe pela validação
 
                         throw new IllegalArgumentException(
                                 "Símbolo inválido encontrado: " + simbolo
@@ -172,7 +178,7 @@ public class CarregadorDeFase {
             }
         }
 
-        // Monta e retorna o mapa definitivo
+        // Instancia e retorna o Mapa completo e imutável em sua estrutura
 
         return new Mapa(
                 paredes,
@@ -182,7 +188,7 @@ public class CarregadorDeFase {
     }
 
 
-    // Valida dimensões, caracteres e quantidade de elementos obrigatórios
+    // Valida formato retangular, caracteres permitidos e unicidade de jogador e saída
 
     private int validarArquivo(
             List<String> linhasArquivo,
@@ -196,6 +202,7 @@ public class CarregadorDeFase {
             );
         }
 
+        // Usa o tamanho da primeira linha como referência de largura para todo o mapa
         int colunas = linhasArquivo.get(0).length();
 
         if (colunas == 0) {
@@ -215,6 +222,7 @@ public class CarregadorDeFase {
 
             // Verifica se todas as linhas possuem o mesmo tamanho
 
+            // Garante que todas as linhas tenham exatamente a mesma quantidade de caracteres
             if (conteudo.length() != colunas) {
 
                 throw new IllegalArgumentException(
@@ -225,7 +233,7 @@ public class CarregadorDeFase {
             }
 
 
-            // Percorre os caracteres de cada linha
+            // Valida caractere por caractere e contabiliza elementos obrigatórios
 
             for (int coluna = 0; coluna < colunas; coluna++) {
 
@@ -233,6 +241,7 @@ public class CarregadorDeFase {
 
                 switch (simbolo) {
 
+                    // Caracteres válidos que podem aparecer zero ou várias vezes
                     case '#' -> {
                         // Parede: caractere válido
                     }
@@ -255,12 +264,12 @@ public class CarregadorDeFase {
 
                     case 'J' -> {
 
-                        quantidadeJogadores++;
+                        quantidadeJogadores++;      // Conta quantos jogadores existem no arquivo
                     }
 
                     case 'S' -> {
 
-                        quantidadeSaidas++;
+                        quantidadeSaidas++;     // Conta quantas saídas existem no arquivo
                     }
 
                     default -> {
@@ -276,7 +285,7 @@ public class CarregadorDeFase {
         }
 
 
-        // Exige exatamente um jogador
+        // Regras de negócio da fase: precisa haver obrigatoriamente 1 jogador e 1 saída
 
         if (quantidadeJogadores != 1) {
 
