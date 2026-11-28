@@ -14,6 +14,10 @@ public class GerenciadorPartida {
     private int[] historicoPontos;
     private int indiceHistorico; // Controla em qual posição do vetor vamos salvar a próxima pontuação
 
+    //Variavel para controlar qual é a fase atual maxima liberada (comeca na fase 1 indice 0)
+    private int faseMaximaDesbloqueada = 0;
+
+
     //---- metodo
     public GerenciadorPartida() {
         // Inicializa o jogo com 3 vidas e 0 pontos
@@ -60,6 +64,36 @@ public class GerenciadorPartida {
             historicoPontos[indiceHistorico] = pontos;
             indiceHistorico++;
         }
+    }
+
+    //esse metodo registra e guarda a pontuacao final da fase atual no vetor de historico
+    public void registrarFimDeFase(){
+        //o if garante que so vai tentar salvar a pontuacao se o indice historico
+        //estiver dentro do limite ou seja menor que 5
+        if (indiceHistorico < historicoPontos.length){
+            historicoPontos[indiceHistorico] = pontos;
+            indiceHistorico++;
+        }
+    }
+
+    // Metodo chamado quando o jogador vence uma fase
+    public void concluirFaseAtual(int pontuacaoFase) {
+        // Registra a pontuação no histórico (usando o metodo que já fizemos)
+        registrarFimDeFase();
+
+        // Libera a próxima fase, se ainda houver (máximo 5 fases, índices de 0 a 4)
+        if (faseMaximaDesbloqueada < 4) {
+            faseMaximaDesbloqueada++;
+            System.out.println("Parabéns! Fase concluída. Próxima fase desbloqueada!");
+        } else {
+            System.out.println("Parabéns! Você zerou todas as fases do jogo!");
+        }
+    }
+
+    // Metodo para a tela de seleção de fases consultar se o jogador pode entrar na fase
+    public boolean isFaseLiberada(int numeroFase) {
+        // Ex: numeroFase de 1 a 5. Convertemos para índice (0 a 4)
+        return (numeroFase - 1) <= faseMaximaDesbloqueada;
     }
 
     //  Métodos Getters para consultar os dados na tela (para desenhar na interface gráfica)
