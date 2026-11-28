@@ -33,30 +33,54 @@ public class GamePanel extends JPanel implements Runnable {
     // Referência para a tela atual que está sendo exibida (Gerenciador de Telas)
     private static Tela telaAtual;
 
+    // Declare a variável de controle de pausa aqui em cima:
+    private boolean jogoPausado = false;
+
+
     public GamePanel() {
         // Configurações básicas do painel visual
         setPreferredSize(new Dimension(LARGURA, ALTURA));
         setBackground(Color.decode("#0B1026")); // Cor de fundo base (Paleta do Maicon)
         setFocusable(true);
 
-        // Adiciona o ouvinte de teclado para capturar comandos e repassar para a tela ativa
+        //addKeyListener informa ao gamePanel que deve ficar de olho as teclas apertadas pelo usuario
         addKeyListener(new KeyAdapter() {
             @Override
+            // esse metodo roda automaticamente toda vez que
+            // o usuário pressiona e segura qualquer tecla do teclado
             public void keyPressed(KeyEvent e) {
-                //essse if, é uma caso o usuario por algum motivo apertar alguma tecla antes de qualquer tela ser carregada
-                //seria enviado um erro nullPOinterException que crasharia o jogo
-                //entao com isso ele fala so repasse a tecla se realmente tiver uma tela mostrando no momento
+                // Proteção contra erro se nenhuma tela estiver carregada
                 if (telaAtual != null) {
+
+                    //aqui basicamente pega a tecla que o usuario apertou e guarda na variavel
+                    // inteira codiTecla
+                    int codigoTecla = e.getKeyCode();
+
+                    // 1. Tecla P: Pausa ou despausa o jogo
+                    //if ve se foi exatamente a tecla P
+                    if (codigoTecla == KeyEvent.VK_P) {
+                        // (!) inverte o boolean se estava pausado despausa e esta rodando pausa
+                        jogoPausado = !jogoPausado;
+                        if (jogoPausado) {
+                            System.out.println("Jogo Pausado!");
+                        } else {
+                            System.out.println("Jogo Retomado!");
+                        }
+                    }
+
+                    // 2. Tecla ESC: Sai da partida e volta ao menu principal
+                    //if ve se a tecla esc foi apertada
+                    //se foi ele volta a tela principal
+                    if (codigoTecla == KeyEvent.VK_ESCAPE) {
+                        System.out.println("Voltando para o Menu Principal...");
+                        // Aqui você chama a lógica para trocar de tela
+                    }
+
+                    // Repassa o evento para a tela ativa (como o movimento do personagem)
                     telaAtual.keyPressed(e);
                 }
             }
 
-            @Override
-            public void keyReleased(KeyEvent e) {
-                if (telaAtual != null) {
-                    telaAtual.keyReleased(e);
-                }
-            }
         });
     }
 
