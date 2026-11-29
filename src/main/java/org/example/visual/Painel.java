@@ -1,5 +1,8 @@
 package org.example.visual; // Pacote responsável pelos elementos gráficos e de interface do jogo
 
+import org.example.CoresTeste;
+import org.example.EstiloVisualTeste;
+
 import java.awt.BasicStroke;    // Define a espessura e o estilo das linhas/bordas desenhadas
 import java.awt.Font;           // Representa a tipografia (nome, estilo e tamanho) dos textos
 import java.awt.FontMetrics;    // Mede largura e altura exatas de um texto em pixels para alinhamento
@@ -10,6 +13,9 @@ import java.util.Objects;       // Utilitário para validar parâmetros nulos (r
 
 // Classe que desenha o HUD (barra superior com fase, corações de vida e pontuação)
 public class Painel {
+
+    static final int LARGURA_CORACAO = 24;
+    static final int ALTURA_CORACAO = 21;
 
     // Atributos imutáveis: a posição da barra na tela e o limite de vidas não mudam durante a partida
     private final Rectangle area;
@@ -66,11 +72,11 @@ public class Painel {
             int altura = area.height - 2 * RECUO;   // Desconta recuo de cima e de baixo
 
             // 1. Desenha o fundo da barra com cantos arredondados (raio 14x14)
-            g2.setColor(Cores.FUNDO_LABIRINTO);
+            g2.setColor(CoresTeste.FUNDO_LABIRINTO);
             g2.fillRoundRect(x, y, largura, altura, 14, 14);
 
             // 2. Desenha a linha de contorno ao redor da barra com espessura de 2 pixels
-            g2.setColor(Cores.BORDA_TELA);
+            g2.setColor(CoresTeste.BORDA_TELA);
             g2.setStroke(new BasicStroke(2f));
             g2.drawRoundRect(x, y, largura, altura, 14, 14);
 
@@ -81,27 +87,27 @@ public class Painel {
             int yTexto = y + (altura - fm.getHeight()) / 2 + fm.getAscent();
 
             // 4. Desenha o número da fase alinhado à esquerda
-            g2.setColor(Cores.TEXTO);
+            g2.setColor(CoresTeste.TEXTO);
             g2.drawString("FASE " + fase, x + MARGEM, yTexto);
 
             // 5. Desenha a pontuação alinhada à direita (subtrai a largura exata da frase em pixels)
             String textoPontos = "PONTOS " + pontos;
-            g2.setColor(Cores.PONTUACAO);
+            g2.setColor(CoresTeste.PONTUACAO);
             g2.drawString(textoPontos, x + largura - MARGEM - fm.stringWidth(textoPontos), yTexto);
 
             // 6. Calcula a largura total ocupada por todos os corações + os espaços entre eles
-            int larguraCoracao = EstiloVisual.LARGURA_CORACAO;
+            int larguraCoracao = LARGURA_CORACAO;
             int totalCoracoes = vidasMaximas * larguraCoracao
                     + (vidasMaximas - 1) * ESPACO_CORACOES; // Se há N corações, existem N - 1 espaços entre eles
 
             // Calcula o ponto inicial (x, y) para centralizar o bloco de corações no meio da barra
             int xCoracao = x + (largura - totalCoracoes) / 2;
-            int yCoracao = y + (altura - EstiloVisual.ALTURA_CORACAO) / 2;
+            int yCoracao = y + (altura - ALTURA_CORACAO) / 2;
 
             // 7. Percorre todas as vidas máximas e desenha cada coração lado a lado
             for (int i = 0; i < vidasMaximas; i++) {
                 // "i < vidas" retorna true (coração cheio) enquanto houver vida, e false (vazio) para vidas perdidas
-                EstiloVisual.desenharCoracaoPixel(
+                EstiloVisualTeste.desenharCoracaoPixel(
                         g2,
                         xCoracao + i * (larguraCoracao + ESPACO_CORACOES),
                         yCoracao,
