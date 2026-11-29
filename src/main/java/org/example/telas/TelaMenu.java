@@ -7,11 +7,14 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.KeyEvent;
+
+import org.example.Tela;
 import org.example.visual.Cores;
 import org.example.visual.EstiloVisual;
 
 // Tela inicial do jogo com os 4 botoes principais
-public class TelaMenu {
+public class TelaMenu implements Tela {
 
     private final int largura;
     private final int altura;
@@ -69,8 +72,13 @@ public class TelaMenu {
         return null;
     }
 
-    public void desenhar(Graphics g) {
-        Graphics2D g2d = (Graphics2D) g;
+    @Override
+    public void atualizar() {
+        // Lógica de atualização da tela de menu (se necessário por frame)
+    }
+
+    @Override
+    public void desenhar(Graphics2D g2d) {
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         EstiloVisual.desenharFundo(g2d, largura, altura);
@@ -101,5 +109,15 @@ public class TelaMenu {
             int yTexto = btn.y + ((btn.height - fm.getHeight()) / 2) + fm.getAscent();
             g2d.drawString(textos[i], xTexto, yTexto);
         }
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        // Lógica de navegação por teclado no menu (opcional)
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+        // Opcional
     }
 }

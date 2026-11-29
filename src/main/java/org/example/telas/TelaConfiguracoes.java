@@ -6,11 +6,36 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.KeyEvent;
+
+import org.example.Tela;
 import org.example.visual.Cores;
 import org.example.visual.EstiloVisual;
 
 // Tela aberta pelo botao CONFIGURACOES do menu
-public class TelaConfiguracoes {
+public class TelaConfiguracoes implements Tela {
+    @Override
+    public void atualizar() {
+
+    }
+
+    @Override
+    public void desenhar(Graphics2D g2d) {
+        desenhar((Graphics) g2d);
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        // Se apertar ESC aqui dentro, volta para o menu também
+        if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+            org.example.GamePanel.carregarTela(new TelaMenu(largura, altura));
+        }
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+
+    }
 
     private final int largura;
     private final int altura;

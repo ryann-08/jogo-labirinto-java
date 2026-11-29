@@ -8,11 +8,14 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.KeyEvent;
+
 import org.example.visual.Cores;
 import org.example.visual.EstiloVisual;
+import org.example.Tela;
 
 // Tela de selecao das 5 fases (Fase 1 liberada e Fases 2 a 5 bloqueadas)
-public class TelaFases {
+public class TelaFases implements Tela {
 
     private static final int TOTAL_FASES = 5;
 
@@ -56,7 +59,7 @@ public class TelaFases {
         }
     }
 
-    // Define a fase maxima liberada de uma vez (para o Ryan atualizar a progressao)
+    // Define a fase maxima liberada de uma vez
     public void setFaseMaximaDesbloqueada(int faseMaxima) {
         for (int i = 0; i < TOTAL_FASES; i++) {
             liberadas[i] = (i < faseMaxima);
@@ -85,27 +88,6 @@ public class TelaFases {
             }
         }
         return -1;
-    }
-
-    public void desenhar(Graphics g) {
-        Graphics2D g2d = (Graphics2D) g;
-        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-        EstiloVisual.desenharFundo(g2d, largura, altura);
-        EstiloVisual.desenharLogo(g2d, largura, 145);
-
-        for (int i = 0; i < TOTAL_FASES; i++) {
-            desenharCard(g2d, i);
-        }
-
-        // Botao Voltar
-        EstiloVisual.desenharBotaoChanfrado(g2d, botaoVoltar, Cores.BTN_FASES_FUNDO, Cores.BTN_FASES_BORDA, voltarHover);
-        g2d.setFont(fonteBotao);
-        g2d.setColor(Cores.TEXTO);
-        FontMetrics fm = g2d.getFontMetrics();
-        int xTexto = botaoVoltar.x + (botaoVoltar.width - fm.stringWidth("VOLTAR")) / 2;
-        int yTexto = botaoVoltar.y + ((botaoVoltar.height - fm.getHeight()) / 2) + fm.getAscent();
-        g2d.drawString("VOLTAR", xTexto, yTexto);
     }
 
     private void desenharCard(Graphics2D g2d, int indice) {
@@ -158,5 +140,41 @@ public class TelaFases {
 
         g2d.drawLine(r.x + r.width + m, r.y + r.height + m, r.x + r.width + m - tam, r.y + r.height + m);
         g2d.drawLine(r.x + r.width + m, r.y + r.height + m, r.x + r.width + m, r.y + r.height + m - tam);
+    }
+
+    @Override
+    public void atualizar() {
+        // Lógica de atualização da tela de fases (se houver)
+    }
+
+    @Override
+    public void desenhar(Graphics2D g2d) {
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        EstiloVisual.desenharFundo(g2d, largura, altura);
+        EstiloVisual.desenharLogo(g2d, largura, 145);
+
+        for (int i = 0; i < TOTAL_FASES; i++) {
+            desenharCard(g2d, i);
+        }
+
+        // Botao Voltar
+        EstiloVisual.desenharBotaoChanfrado(g2d, botaoVoltar, Cores.BTN_FASES_FUNDO, Cores.BTN_FASES_BORDA, voltarHover);
+        g2d.setFont(fonteBotao);
+        g2d.setColor(Cores.TEXTO);
+        FontMetrics fm = g2d.getFontMetrics();
+        int xTexto = botaoVoltar.x + (botaoVoltar.width - fm.stringWidth("VOLTAR")) / 2;
+        int yTexto = botaoVoltar.y + ((botaoVoltar.height - fm.getHeight()) / 2) + fm.getAscent();
+        g2d.drawString("VOLTAR", xTexto, yTexto);
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        // Atalhos de teclado se necessário
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+        // Opcional
     }
 }
