@@ -41,15 +41,6 @@ public class GamePanel extends JPanel {
             public void keyPressed(KeyEvent e) {
                 if (telaAtual != null) {
 
-                    int codigoTecla = e.getKeyCode();
-
-                    if (codigoTecla == KeyEvent.VK_ESCAPE) {
-                        if (telaAtual instanceof TelaJogo) {
-                            carregarTela(new TelaMenu(LARGURA, ALTURA));
-                            return;
-                        }
-                    }
-
                     telaAtual.keyPressed(e);
                 }
             }
@@ -77,9 +68,7 @@ public class GamePanel extends JPanel {
                             GamePanel.carregarTela(new TelaConfiguracoes(LARGURA, ALTURA));
                             System.out.println("Abrindo configurações...");
                         }
-                        else if (telaAtual instanceof TelaJogo) {
-
-                            TelaJogo jogo = (TelaJogo) telaAtual;
+                        else if (telaAtual instanceof TelaJogo jogo) {
 
                             jogo.verificarCliquePausa(e.getX(), e.getY());
                         }
@@ -93,9 +82,8 @@ public class GamePanel extends JPanel {
                         System.out.println("Voltando para o Menu Principal...");
                     } else if (escolha > 0) {
                         System.out.println("Iniciando a Fase: " + escolha);
-                        GamePanel.carregarTela(
-                                new TelaJogo(LARGURA, ALTURA, escolha, partida)
-                        );
+                        partida.reiniciar(); //nova partida = estado limpo
+                        GamePanel.carregarFase(LARGURA, ALTURA,escolha, partida);
                     }
                 } else if (telaAtual instanceof TelaConfiguracoes) {
                     TelaConfiguracoes config = (TelaConfiguracoes) telaAtual;
@@ -135,6 +123,7 @@ public class GamePanel extends JPanel {
     }
 
     public void iniciarGameLoop() {
+        requestFocusInWindow();
         timer.start();
     }
 

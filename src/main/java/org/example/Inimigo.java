@@ -7,7 +7,7 @@ public abstract class Inimigo extends Coisa
     protected int dano = 1;
 
     // Controla a frequência de movimentação dos inimigos.
-    private static final int TICKS_ENTRE_MOVIMENTOS = 15;
+    private static final int TICKS_ENTRE_MOVIMENTOS = 8;
 
     private int contadorTicks = 0;
 
@@ -29,7 +29,7 @@ public abstract class Inimigo extends Coisa
 
         if (contadorTicks >= TICKS_ENTRE_MOVIMENTOS) {
 
-            contadorTicks = 7;
+            contadorTicks = 0;
 
             mover(mapa);
         }

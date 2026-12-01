@@ -59,6 +59,13 @@ public class GerenciadorPartida {
 
         pontos += quantidade;
     }
+
+       // Restaura vidas e devolve a pontuação ao valor do início da fase
+           public void reiniciarFase(int pontosNoInicioDaFase) {
+          this.vidas = VIDAS_INICIAIS;
+       this.pontos = Math.max(0, pontosNoInicioDaFase);
+      }
+
     public void reiniciarVidas() {
         this.vidas = VIDAS_INICIAIS;
     }
@@ -125,6 +132,7 @@ public class GerenciadorPartida {
         reiniciarVidas();
         this.pontos = 0;
         this.indiceHistorico = 0;
+        Arrays.fill(historicoPontos, 0);
     }
 
 }

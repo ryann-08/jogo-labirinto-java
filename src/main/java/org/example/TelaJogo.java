@@ -38,7 +38,7 @@ public class TelaJogo implements Tela {
     private static final int OFFSET_Y = 80;
 
     private static final int FRAMES_INVULNERABILIDADE = 90;
-    private static final int FRAMES_POR_CASA = 6;
+    private static final int FRAMES_POR_CASA = 4;
 
     private int ticksMovimento = 0;
 
@@ -46,6 +46,9 @@ public class TelaJogo implements Tela {
     private int direcaoColuna = 0;
 
     private int framesInvulnerabilidade = 0;
+
+        // Pontuação ao entrar na fase (usada para "REINICIAR FASE")
+         private final int pontosNoInicioDaFase;
 
     private final Painel painel;
 
@@ -71,6 +74,8 @@ public class TelaJogo implements Tela {
                 gerenciador,
                 "O gerenciador da partida não pode ser null."
         );
+
+        this.pontosNoInicioDaFase = gerenciador.getPontos();
 
         try {
 
@@ -176,6 +181,13 @@ public class TelaJogo implements Tela {
             }
         }
 
+        // 1º checkpoint: o inimigo pode ter andado até a célula do jogador.
+        verificarColisaoInimigo();
+
+        if (gameOver) {
+            return;
+        }
+
         // Movimentação contínua do jogador.
         if (direcaoLinha != 0 || direcaoColuna != 0) {
 
@@ -190,11 +202,11 @@ public class TelaJogo implements Tela {
                 if (!moverJogador()) {
                     return;
                 }
+                // 2º checkpoint: o jogador pode ter andado até um inimigo.
+                      verificarColisaoInimigo();
             }
         }
 
-        // Verifica colisão com inimigos.
-        verificarColisaoInimigo();
     }
 
 
@@ -217,6 +229,8 @@ public class TelaJogo implements Tela {
             direcaoLinha = 0;
             direcaoColuna = 0;
 
+
+
             return true;
         }
 
@@ -231,6 +245,14 @@ public class TelaJogo implements Tela {
 
         // Atualiza posição do jogador.
         posicaoJogador = new Posicao(novaLinha, novaColuna);
+                // Se a próxima célula é parede (ou borda), o deslize termina agora.
+                        // Assim o jogador já pode escolher outra direção sem esperar outro ciclo.
+                                if (mapa.ehParede(
+                +                posicaoJogador.linha() + direcaoLinha,
+                +                posicaoJogador.coluna() + direcaoColuna)) {
+                                    direcaoLinha = 0;
+                        direcaoColuna = 0;
+                    }
 
         // Consulta objetos na nova posição.
         List<Coisa> coisasNaPosicao =
@@ -402,8 +424,11 @@ public class TelaJogo implements Tela {
                 gMapa.dispose();
             }
 
-            // 3. Desenha jogador.
-            if (posicaoJogador != null) {
+            // 3. Desenha jogador (pisca enquanto está invulnerável).
+                        boolean piscando = framesInvulnerabilidade > 0
+                                        && (framesInvulnerabilidade / 6) % 2 == 0;
+
+                                if (posicaoJogador != null && !piscando) {
 
                 int px = OFFSET_X +
                         (posicaoJogador.coluna() * TAMANHO_CELULA);
@@ -521,9 +546,7 @@ public class TelaJogo implements Tela {
     // OPÇÕES DE PAUSA
     // ==========================================
 
-    private void executarOpcaoPausa() {
-
-        String opcao = telaPausa.getOpcaoSelecionada();
+    private void executarOpcaoPausa(String opcao) {
 
         switch (opcao) {
 
@@ -535,8 +558,9 @@ public class TelaJogo implements Tela {
 
             case "REINICIAR FASE":
 
-                // Restaura vidas, mantendo pontuação.
-                gerenciador.reiniciarVidas();
+                // Restaura vidas e devolve a pontuação ao início da fase
+                // (os itens voltam ao mapa, então os pontos também devem voltar).
+                gerenciador.reiniciarFase(pontosNoInicioDaFase);
 
                 GamePanel.carregarFase(
                         largura,
@@ -601,12 +625,8 @@ public class TelaJogo implements Tela {
         if (tecla == KeyEvent.VK_P) {
 
             pausada = !pausada;
-
-            // Interrompe movimentação.
-            direcaoLinha = 0;
-            direcaoColuna = 0;
-            ticksMovimento = 0;
-
+            // A direção NÃO é zerada: pausar/despausar não pode ser um "freio"
+            // que permite trocar de direção no meio do corredor.
             return;
         }
 
@@ -625,7 +645,7 @@ public class TelaJogo implements Tela {
 
             } else if (tecla == KeyEvent.VK_ENTER) {
 
-                executarOpcaoPausa();
+                executarOpcaoPausa(telaPausa.getOpcaoSelecionada());
             }
 
             return;
@@ -645,6 +665,13 @@ public class TelaJogo implements Tela {
         }
 
         // 5. MOVIMENTAÇÃO DO JOGADOR.
+
+        // Mecânica de deslize: enquanto o jogador está em movimento, novas
+        // direções são ignoradas. Ele só escolhe outra após parar na parede.
+        if (direcaoLinha != 0 || direcaoColuna != 0) {
+            return;
+        }
+
         switch (tecla) {
 
             case KeyEvent.VK_UP:
@@ -710,7 +737,7 @@ public class TelaJogo implements Tela {
         String opcao = telaPausa.verificarClique(x, y);
 
         if (opcao != null) {
-            executarOpcaoPausa();
+            executarOpcaoPausa(opcao); // executa o botao clicado nao o ultimo selecionado
         }
     }
 
