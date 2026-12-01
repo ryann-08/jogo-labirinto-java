@@ -1,5 +1,6 @@
 
 package org.example;
+import java.util.Arrays;
 
 // Gerencia vidas, pontos, histórico e desbloqueio das fases.
 public class GerenciadorPartida {
@@ -18,7 +19,7 @@ public class GerenciadorPartida {
     private int faseMaximaDesbloqueada = 0;
 
     public GerenciadorPartida() {
-        this.vidas = 3;
+        this.vidas = VIDAS_INICIAIS;
         this.pontos = 0;
         this.historicoPontos = new int[TOTAL_FASES];
         this.indiceHistorico = 0;
@@ -36,15 +37,30 @@ public class GerenciadorPartida {
     }
 
     public void coletarItem(String tipoItem) {
+
+        if (tipoItem == null || vidas <= 0) {
+            return;
+        }
+
         if (tipoItem.equals("bolinha_pequena")) {
+
             adicionarPontos(10);
+
         } else if (tipoItem.equals("bolinha_especial")) {
+
             adicionarPontos(50);
         }
     }
 
     public void adicionarPontos(int quantidade) {
+        if (vidas <= 0 || quantidade <= 0) {
+            return;
+        }
+
         pontos += quantidade;
+    }
+    public void reiniciarVidas() {
+        this.vidas = VIDAS_INICIAIS;
     }
 
     public void registrarFimDePartida() {
@@ -101,12 +117,12 @@ public class GerenciadorPartida {
     }
 
     public int[] getHistoricoPontos() {
-        return historicoPontos;
+        return historicoPontos.clone();
     }
 
     // Reinicia vidas e pontos, preservando as fases desbloqueadas.
     public void reiniciar() {
-        this.vidas = 3;
+        reiniciarVidas();
         this.pontos = 0;
         this.indiceHistorico = 0;
     }

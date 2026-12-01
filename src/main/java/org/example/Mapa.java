@@ -2,31 +2,29 @@
 package org.example;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
 public class Mapa {
 
-    // Atributos final: garantem que a estrutura do mapa não seja substituída após criada
+    // Atributos
+    private final boolean[][] paredes;
+    private final List<Coisa> coisas;
+    private final List<Coisa> coisasVisiveis;
 
-    private final boolean[][] paredes;      // Matriz onde true = parede e false = chão livre
-    private final List<Coisa> coisas;       // Lista com todos os objetos ativos na fase
+    private final int linhas;
+    private final int colunas;
 
-    private final int linhas;               // Altura total do grid
-    private final int colunas;              // Largura total do grid
-
-    private final Posicao posicaoInicial;   // Coordenada onde o jogador começa a fase
-
+    private final Posicao posicaoInicial;
 
     // Construtor
-
     public Mapa(
             boolean[][] paredes,
             List<Coisa> coisas,
             Posicao posicaoInicial
     ) {
 
-        // interrompe a execução se parâmetros obrigatórios vierem nulos
         Objects.requireNonNull(
                 paredes,
                 "A matriz de paredes não pode ser null."
@@ -37,7 +35,6 @@ public class Mapa {
                 "A posição inicial não pode ser null."
         );
 
-        // Garante que a matriz possui pelo menos 1 linha e 1 coluna válidas
         if (paredes.length == 0 || paredes[0] == null
                 || paredes[0].length == 0) {
 
@@ -46,17 +43,13 @@ public class Mapa {
             );
         }
 
-        this.linhas = paredes.length;       // Quantidade de linhas da matriz
-        this.colunas = paredes[0].length;   // Quantidade de colunas baseada na primeira linha
+        this.linhas = paredes.length;
+        this.colunas = paredes[0].length;
 
-        // cria uma nova matriz interna para que alterações externas
-        // na variável original não corrompam o estado interno do Mapa
-
+        // Cria uma cópia interna da matriz
         this.paredes = new boolean[linhas][colunas];
 
         for (int i = 0; i < linhas; i++) {
-
-            // Verifica se nenhuma linha é nula ou tem largura diferente das demais
 
             if (paredes[i] == null
                     || paredes[i].length != colunas) {
@@ -65,7 +58,7 @@ public class Mapa {
                         "Todas as linhas precisam ter o mesmo tamanho."
                 );
             }
-            // Copia os valores booleanos da linha 'i' original para a matriz interna de forma otimizada
+
             System.arraycopy(
                     paredes[i],
                     0,
@@ -75,21 +68,23 @@ public class Mapa {
             );
         }
 
-        // se 'coisas' for null, cria lista vazia; senão, cria uma cópia mutável da lista
-
+        // Cria uma lista interna mutável
         this.coisas = coisas == null
                 ? new ArrayList<>()
                 : new ArrayList<>(coisas);
 
-        // Impede que existam referências nulas escondidas dentro da lista de objetos
+        // Cria uma visão não modificável da lista original
+        this.coisasVisiveis =
+                Collections.unmodifiableList(this.coisas);
+
+        // Impede elementos nulos
         if (this.coisas.contains(null)) {
             throw new IllegalArgumentException(
                     "A lista não pode conter objetos null."
             );
         }
 
-        // Valida se o jogador não nasce fora do grid nem dentro de uma parede
-
+        // Valida posição inicial
         validarPosicao(
                 posicaoInicial.linha(),
                 posicaoInicial.coluna()
@@ -107,8 +102,7 @@ public class Mapa {
 
         this.posicaoInicial = posicaoInicial;
 
-        // Percorre todos os objetos da fase validando se estão dentro do mapa e fora de paredes
-
+        // Valida posições dos objetos
         for (Coisa coisa : this.coisas) {
 
             validarPosicao(
@@ -128,9 +122,7 @@ public class Mapa {
         }
     }
 
-
-    // Validação interna para métodos que exigem coordenadas estritamente dentro dos índices da matriz
-
+    // Valida coordenadas
     private void validarPosicao(int linha, int coluna) {
 
         if (linha < 0 || linha >= linhas
@@ -142,10 +134,7 @@ public class Mapa {
         }
     }
 
-
-    // Verifica colisão: retorna true se houver parede OU se a coordenada sair das bordas do mapa
-    // (tratar fora do mapa como parede impede o jogador de escapar da tela)
-
+    // Verifica se existe parede
     public boolean ehParede(int linha, int coluna) {
 
         if (linha < 0 || linha >= linhas
@@ -157,33 +146,31 @@ public class Mapa {
         return paredes[linha][coluna];
     }
 
+    // Retorna objetos localizados em determinada célula
+    public List<Coisa> oQueTem(int linha, int coluna) {
 
-    // Retorna uma lista imutável com todos os objetos localizados exatamente naquela célula
+        List<Coisa> encontrados = new ArrayList<>();
 
-    public List <Coisa> oQueTem(int linha, int coluna) {
-        List <Coisa> encontrados = new ArrayList<>();
         for (Coisa coisa : coisas) {
 
             if (coisa.getLinha() == linha
                     && coisa.getColuna() == coluna) {
 
-               encontrados.add(coisa);
+                encontrados.add(coisa);
             }
         }
 
         return List.copyOf(encontrados);
     }
 
-
-    // Conta quantos itens coletáveis ainda restam no mapa (usado para saber se o jogador venceu/liberou saída)
-
+    // Conta os itens coletáveis restantes
     public int pontosRestantes() {
 
         int quantidade = 0;
 
         for (Coisa coisa : coisas) {
 
-            if (coisa instanceof Coletavel) {   // Checa se o objeto implementa a interface de marcação Coletavel
+            if (coisa instanceof Coletavel) {
                 quantidade++;
             }
         }
@@ -191,23 +178,17 @@ public class Mapa {
         return quantidade;
     }
 
-
-    // Retorna a posição inicial do jogador
-
+    // Retorna posição inicial
     public Posicao posicaoInicial() {
         return posicaoInicial;
     }
 
-
-    // Retorna cópia não modificável para que a tela (Painel) desenhe os itens sem risco de alterá-los
-
+    // Retorna visão não modificável da lista
     public List<Coisa> getCoisas() {
-        return List.copyOf(coisas);
+        return coisasVisiveis;
     }
 
-
-    // Único método autorizado a remover um objeto da fase (ex: ao coletar um ponto)
-
+    // Remove um objeto do mapa
     public boolean remover(Coisa coisa) {
 
         Objects.requireNonNull(
@@ -218,18 +199,13 @@ public class Mapa {
         return coisas.remove(coisa);
     }
 
-
-    // Retorna a quantidade de linhas
-
+    // Retorna quantidade de linhas
     public int getLinhas() {
         return linhas;
     }
 
-
-    // Retorna a quantidade de colunas
-
+    // Retorna quantidade de colunas
     public int getColunas() {
         return colunas;
     }
 }
-

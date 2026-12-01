@@ -3,6 +3,7 @@ package org.example;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import org.example.visual.Cores;
 
 public class InimigoPatrulha extends Inimigo {
 
@@ -46,7 +47,7 @@ public class InimigoPatrulha extends Inimigo {
         int y = getLinha() * tamanho;
 
         // Corpo do inimigo
-        g.setColor(Color.RED);
+        g.setColor(Cores.INIMIGO);
         g.fillOval(
                 x + 4,
                 y + 4,

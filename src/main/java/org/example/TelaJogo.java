@@ -1,18 +1,19 @@
+
 package org.example;
 
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
-import java.util.List;
-import java.awt.event.MouseEvent;
 import java.awt.Rectangle;
+import java.util.List;
+import java.util.Objects;
 
 import org.example.visual.Painel;
 import org.example.telas.TelaPausa;
 import org.example.visual.EstiloVisual;
 import org.example.telas.TelaMenu;
-
+import org.example.visual.Cores;
 
 public class TelaJogo implements Tela {
 
@@ -21,22 +22,35 @@ public class TelaJogo implements Tela {
     private final int numeroFase;
 
     private boolean pausada = false;
+    private boolean gameOver = false;
+
     private TelaPausa telaPausa;
 
     private final GerenciadorPartida gerenciador;
     private Mapa mapa;
     private Posicao posicaoJogador;
 
-    private final Font fonteHUD = new Font("SansSerif", Font.BOLD, 16);
+    private final Font fonteHUD =
+            new Font("SansSerif", Font.BOLD, 16);
+
     private static final int TAMANHO_CELULA = 32;
     private static final int OFFSET_X = 60;
     private static final int OFFSET_Y = 80;
+
+    private static final int FRAMES_INVULNERABILIDADE = 90;
+    private static final int FRAMES_POR_CASA = 6;
+
+    private int ticksMovimento = 0;
+
+    private int direcaoLinha = 0;
+    private int direcaoColuna = 0;
+
+    private int framesInvulnerabilidade = 0;
+
     private final Painel painel;
 
 
     public TelaJogo(
-
-
             int largura,
             int altura,
             int numeroFase,
@@ -44,36 +58,51 @@ public class TelaJogo implements Tela {
 
         this.largura = largura;
         this.altura = altura;
+
         this.painel = new Painel(
                 new Rectangle(0, 0, largura, OFFSET_Y),
                 GerenciadorPartida.VIDAS_INICIAIS
         );
+
         this.telaPausa = new TelaPausa(largura, altura);
         this.numeroFase = numeroFase;
 
-        this.gerenciador = gerenciador;
+        this.gerenciador = Objects.requireNonNull(
+                gerenciador,
+                "O gerenciador da partida não pode ser null."
+        );
 
         try {
-            CarregadorDeFase carregador =
-                    new CarregadorDeFase(new FabricaDeCoisasPadrao());
 
-            this.mapa = carregador.carregar("fase" + numeroFase + ".txt");
+            CarregadorDeFase carregador =
+                    new CarregadorDeFase(
+                            new FabricaDeCoisasPadrao()
+                    );
+
+            this.mapa = carregador.carregar(
+                    "fase" + numeroFase + ".txt"
+            );
+
             this.posicaoJogador = mapa.posicaoInicial();
 
-            System.out.println("Fase " + numeroFase + " carregada com sucesso!");
+            System.out.println(
+                    "Fase " + numeroFase +
+                            " carregada com sucesso!"
+            );
 
         } catch (Exception e) {
+
             throw new IllegalStateException(
-                    "Falha ao carregar fase " + numeroFase, e
+                    "Falha ao carregar fase " + numeroFase,
+                    e
             );
         }
     }
 
 
-    private boolean jogadorColidiuComInimigo = false;
-
-
-
+    // ==========================================
+    // COLISÃO COM INIMIGOS
+    // ==========================================
 
     private void verificarColisaoInimigo() {
 
@@ -82,116 +111,318 @@ public class TelaJogo implements Tela {
                 posicaoJogador.coluna()
         );
 
-        boolean encontrouInimigo = false;
-
         for (Coisa coisa : coisasNaPosicao) {
 
             if (coisa instanceof Inimigo inimigo) {
 
-                encontrouInimigo = true;
-
-                if (!jogadorColidiuComInimigo) {
-
-                    gerenciador.receberDano(inimigo);
-                    jogadorColidiuComInimigo = true;
-
-                    System.out.println(
-                            "Jogador atingido! Vidas restantes: "
-                                    + gerenciador.getVidas()
-                    );
-
-                    if (gerenciador.getVidas() <= 0) {
-
-                        System.out.println("Game Over!");
-
-                        gerenciador.registrarFimDePartida();
-
-                        GamePanel.carregarTela(
-                                new TelaMenu(largura, altura)
-                        );
-
-                        return;
-                    }
+                // Verifica invulnerabilidade.
+                if (framesInvulnerabilidade > 0) {
+                    return;
                 }
 
-                break;
-            }
-        }
+                // Aplica o dano.
+                gerenciador.receberDano(inimigo);
 
-        if (!encontrouInimigo) {
-            jogadorColidiuComInimigo = false;
+                // Inicia invulnerabilidade.
+                framesInvulnerabilidade =
+                        FRAMES_INVULNERABILIDADE;
+
+                System.out.println(
+                        "Jogador atingido! Vidas restantes: "
+                                + gerenciador.getVidas()
+                );
+
+                // Verifica Game Over.
+                if (gerenciador.getVidas() <= 0) {
+
+                    encerrarPartida();
+
+                    return;
+                }
+
+                // Evita processar outros inimigos.
+                return;
+            }
         }
     }
 
 
-
-
-
+    // ==========================================
+    // ATUALIZAÇÃO DO JOGO
+    // ==========================================
 
     @Override
     public void atualizar() {
-        if (pausada) {
-            return;
-        }
-        if (mapa == null || posicaoJogador == null){
+
+        // Bloqueia atualizações durante pausa ou Game Over.
+        if (pausada || gameOver) {
             return;
         }
 
-        // Atualiza os inimigos e outros objetos
+        if (mapa == null || posicaoJogador == null) {
+            return;
+        }
+
+        // Atualiza invulnerabilidade.
+        if (framesInvulnerabilidade > 0) {
+            framesInvulnerabilidade--;
+        }
+
+        // Atualiza inimigos e outros objetos.
         for (Coisa coisa : mapa.getCoisas()) {
+
             if (coisa instanceof Atualizavel atualizavel) {
                 atualizavel.atualizar(mapa);
             }
         }
 
-        // Verifica colisão entre jogador e inimigos
+        // Movimentação contínua do jogador.
+        if (direcaoLinha != 0 || direcaoColuna != 0) {
+
+            ticksMovimento++;
+
+            if (ticksMovimento >= FRAMES_POR_CASA) {
+
+                ticksMovimento = 0;
+
+                // Interrompe se houver encerramento
+                // ou transição de fase.
+                if (!moverJogador()) {
+                    return;
+                }
+            }
+        }
+
+        // Verifica colisão com inimigos.
         verificarColisaoInimigo();
     }
 
 
+    // ==========================================
+    // MOVIMENTAÇÃO DO JOGADOR
+    // ==========================================
+
+    private boolean moverJogador() {
+
+        int novaLinha =
+                posicaoJogador.linha() + direcaoLinha;
+
+        int novaColuna =
+                posicaoJogador.coluna() + direcaoColuna;
+
+        // Verifica limites do mapa.
+        if (novaLinha < 0 || novaLinha >= mapa.getLinhas()
+                || novaColuna < 0 || novaColuna >= mapa.getColunas()) {
+
+            direcaoLinha = 0;
+            direcaoColuna = 0;
+
+            return true;
+        }
+
+        // Verifica paredes.
+        if (mapa.ehParede(novaLinha, novaColuna)) {
+
+            direcaoLinha = 0;
+            direcaoColuna = 0;
+
+            return true;
+        }
+
+        // Atualiza posição do jogador.
+        posicaoJogador = new Posicao(novaLinha, novaColuna);
+
+        // Consulta objetos na nova posição.
+        List<Coisa> coisasNaPosicao =
+                mapa.oQueTem(novaLinha, novaColuna);
+
+        for (Coisa coisa : coisasNaPosicao) {
+
+            // 1. COLETA DE ITENS.
+            if (coisa instanceof Coletavel) {
+
+                if (mapa.remover(coisa)) {
+
+                    gerenciador.adicionarPontos(10);
+
+                    System.out.println(
+                            "Item coletado! Pontos: "
+                                    + gerenciador.getPontos()
+                    );
+                }
+            }
+
+            // 2. DANO DE ESPINHOS.
+            else if (coisa instanceof Espinho espinho) {
+
+                gerenciador.receberDano(espinho);
+
+                System.out.println(
+                        "Ai! Espinho atingido. Vidas restantes: "
+                                + gerenciador.getVidas()
+                );
+
+                if (gerenciador.getVidas() <= 0) {
+
+                    encerrarPartida();
+
+                    return false;
+                }
+            }
+
+            // 3. SAÍDA DA FASE.
+            else if (coisa instanceof Saida) {
+
+                if (mapa.pontosRestantes() > 0) {
+
+                    System.out.println(
+                            "Você ainda precisa coletar todos os itens!"
+                    );
+
+                    continue;
+                }
+
+                System.out.println(
+                        "Fase " + numeroFase +
+                                " concluída com sucesso!"
+                );
+
+                gerenciador.concluirFaseAtual(numeroFase);
+
+                int proximaFase = numeroFase + 1;
+
+                if (proximaFase <= GerenciadorPartida.TOTAL_FASES) {
+
+                    GamePanel.carregarFase(
+                            largura,
+                            altura,
+                            proximaFase,
+                            gerenciador
+                    );
+
+                } else {
+
+                    GamePanel.carregarTela(
+                            new TelaMenu(largura, altura)
+                    );
+                }
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+    // ==========================================
+    // ENCERRAMENTO DA PARTIDA
+    // ==========================================
+
+    private void encerrarPartida() {
+
+        // Evita registrar o encerramento várias vezes.
+        if (gameOver) {
+            return;
+        }
+
+        gameOver = true;
+        pausada = false;
+
+        // Interrompe movimentação.
+        direcaoLinha = 0;
+        direcaoColuna = 0;
+        ticksMovimento = 0;
+
+        System.out.println("Game Over!");
+
+        // Registra o fim da partida.
+        gerenciador.registrarFimDePartida();
+    }
+
+
+    // ==========================================
+    // DESENHO DO JOGO
+    // ==========================================
+
     @Override
     public void desenhar(Graphics2D g2d) {
-        // Desenha o fundo padrão
-        EstiloVisual.desenharFundo(g2d, largura, altura);
+
+        // Desenha fundo.
+        EstiloVisual.desenharFundo(
+                g2d,
+                largura,
+                altura
+        );
 
         if (mapa != null) {
-            // 1. Desenha as Paredes do Labirinto
-            g2d.setColor(new Color(20, 30, 60, 200));
+
+            // 1. Desenha paredes.
+            g2d.setColor(Cores.PAREDE_CLARA);
+
             for (int linha = 0; linha < mapa.getLinhas(); linha++) {
+
                 for (int coluna = 0; coluna < mapa.getColunas(); coluna++) {
+
                     if (mapa.ehParede(linha, coluna)) {
-                        int x = OFFSET_X + (coluna * TAMANHO_CELULA);
-                        int y = OFFSET_Y + (linha * TAMANHO_CELULA);
-                        g2d.fillRoundRect(x, y, TAMANHO_CELULA, TAMANHO_CELULA, 8, 8);
+
+                        int x = OFFSET_X +
+                                (coluna * TAMANHO_CELULA);
+
+                        int y = OFFSET_Y +
+                                (linha * TAMANHO_CELULA);
+
+                        g2d.fillRoundRect(
+                                x,
+                                y,
+                                TAMANHO_CELULA,
+                                TAMANHO_CELULA,
+                                8,
+                                8
+                        );
                     }
                 }
             }
 
-            // 2. Desenha os Objetos/Itens da Fase
-            Graphics2D gMapa = (Graphics2D) g2d.create();
+            // 2. Desenha objetos e itens.
+            Graphics2D gMapa =
+                    (Graphics2D) g2d.create();
 
-// Aplica o deslocamento do mapa
-            gMapa.translate(OFFSET_X, OFFSET_Y);
+            try {
 
-            List<Coisa> coisas = mapa.getCoisas();
+                gMapa.translate(OFFSET_X, OFFSET_Y);
 
-            for (Coisa coisa : coisas) {
-                coisa.desenhar(gMapa);
+                List<Coisa> coisas = mapa.getCoisas();
+
+                for (Coisa coisa : coisas) {
+                    coisa.desenhar(gMapa);
+                }
+
+            } finally {
+                gMapa.dispose();
             }
 
-// Libera o contexto gráfico
-            gMapa.dispose();
-
-            // 3. Desenha o Jogador
+            // 3. Desenha jogador.
             if (posicaoJogador != null) {
-                int px = OFFSET_X + (posicaoJogador.coluna() * TAMANHO_CELULA);
-                int py = OFFSET_Y + (posicaoJogador.linha() * TAMANHO_CELULA);
-                g2d.setColor(Color.YELLOW);
-                g2d.fillOval(px + 4, py + 4, TAMANHO_CELULA - 8, TAMANHO_CELULA - 8);
+
+                int px = OFFSET_X +
+                        (posicaoJogador.coluna() * TAMANHO_CELULA);
+
+                int py = OFFSET_Y +
+                        (posicaoJogador.linha() * TAMANHO_CELULA);
+
+                g2d.setColor(Cores.JOGADOR);
+
+                g2d.fillOval(
+                        px + 4,
+                        py + 4,
+                        TAMANHO_CELULA - 8,
+                        TAMANHO_CELULA - 8
+                );
             }
         }
 
-    // Atualiza e desenha o HUD
+        // Atualiza e desenha HUD.
         painel.atualizar(
                 gerenciador.getPontos(),
                 gerenciador.getVidas(),
@@ -200,10 +431,96 @@ public class TelaJogo implements Tela {
 
         painel.desenhar(g2d);
 
+        // Desenha pausa.
         if (pausada) {
             telaPausa.desenhar(g2d);
         }
+
+        // Desenha Game Over por cima de tudo.
+        if (gameOver) {
+            desenharGameOver(g2d);
+        }
     }
+
+
+    // ==========================================
+    // DESENHO DA TELA DE GAME OVER
+    // ==========================================
+
+    private void desenharGameOver(Graphics2D g2d) {
+
+        Graphics2D g = (Graphics2D) g2d.create();
+
+        try {
+
+            // Sobreposição escura.
+            g.setColor(new Color(0, 0, 0, 210));
+
+            g.fillRect(
+                    0,
+                    0,
+                    largura,
+                    altura
+            );
+
+            // Título.
+            Font fonteTitulo =
+                    new Font("SansSerif", Font.BOLD, 42);
+
+            g.setColor(Color.WHITE);
+            g.setFont(fonteTitulo);
+
+            String titulo = "GAME OVER";
+
+            int larguraTitulo =
+                    g.getFontMetrics().stringWidth(titulo);
+
+            g.drawString(
+                    titulo,
+                    (largura - larguraTitulo) / 2,
+                    altura / 2 - 15
+            );
+
+            // Opções.
+            Font fonteOpcoes =
+                    new Font("SansSerif", Font.BOLD, 17);
+
+            g.setFont(fonteOpcoes);
+
+            String opcaoReiniciar =
+                    "R: TENTAR NOVAMENTE";
+
+            String opcaoMenu =
+                    "ESC: VOLTAR AO MENU";
+
+            int larguraReiniciar =
+                    g.getFontMetrics().stringWidth(opcaoReiniciar);
+
+            int larguraMenu =
+                    g.getFontMetrics().stringWidth(opcaoMenu);
+
+            g.drawString(
+                    opcaoReiniciar,
+                    (largura - larguraReiniciar) / 2,
+                    altura / 2 + 30
+            );
+
+            g.drawString(
+                    opcaoMenu,
+                    (largura - larguraMenu) / 2,
+                    altura / 2 + 60
+            );
+
+        } finally {
+            g.dispose();
+        }
+    }
+
+
+    // ==========================================
+    // OPÇÕES DE PAUSA
+    // ==========================================
+
     private void executarOpcaoPausa() {
 
         String opcao = telaPausa.getOpcaoSelecionada();
@@ -211,162 +528,182 @@ public class TelaJogo implements Tela {
         switch (opcao) {
 
             case "CONTINUAR":
+
                 pausada = false;
+
                 break;
 
             case "REINICIAR FASE":
+
+                // Restaura vidas, mantendo pontuação.
+                gerenciador.reiniciarVidas();
+
                 GamePanel.carregarFase(
-                        largura, altura, numeroFase, gerenciador
+                        largura,
+                        altura,
+                        numeroFase,
+                        gerenciador
                 );
+
                 break;
 
             case "VOLTAR AO MENU":
+
                 GamePanel.carregarTela(
                         new TelaMenu(largura, altura)
                 );
+
                 break;
         }
     }
 
 
-
-
+    // ==========================================
+    // CONTROLES DO TECLADO
+    // ==========================================
 
     @Override
     public void keyPressed(KeyEvent e) {
+
         int tecla = e.getKeyCode();
 
-        // 1. Alterna entre jogo e pausa (NOVO CÓDIGO)
-        if (tecla == KeyEvent.VK_P) {
-            pausada = !pausada;
+        // 1. TRATAMENTO DO GAME OVER.
+        // Deve vir antes de qualquer outro comando.
+        if (gameOver) {
+
+            // Tentar novamente.
+            if (tecla == KeyEvent.VK_R) {
+
+                gerenciador.reiniciar();
+
+                GamePanel.carregarFase(
+                        largura,
+                        altura,
+                        numeroFase,
+                        gerenciador
+                );
+            }
+
+            // Voltar ao menu.
+            else if (tecla == KeyEvent.VK_ESCAPE) {
+
+                gerenciador.reiniciar();
+
+                GamePanel.carregarTela(
+                        new TelaMenu(largura, altura)
+                );
+            }
+
             return;
         }
 
-        // 2. Se estiver pausado, permite apenas navegação no menu (NOVO CÓDIGO)
+        // 2. ALTERNAR ENTRE JOGO E PAUSA.
+        if (tecla == KeyEvent.VK_P) {
+
+            pausada = !pausada;
+
+            // Interrompe movimentação.
+            direcaoLinha = 0;
+            direcaoColuna = 0;
+            ticksMovimento = 0;
+
+            return;
+        }
+
+        // 3. CONTROLES DO MENU DE PAUSA.
         if (pausada) {
-            if (tecla == KeyEvent.VK_UP || tecla == KeyEvent.VK_W) {
+
+            if (tecla == KeyEvent.VK_UP
+                    || tecla == KeyEvent.VK_W) {
+
                 telaPausa.opcaoAnterior();
-            } else if (tecla == KeyEvent.VK_DOWN || tecla == KeyEvent.VK_S) {
+
+            } else if (tecla == KeyEvent.VK_DOWN
+                    || tecla == KeyEvent.VK_S) {
+
                 telaPausa.proximaOpcao();
+
             } else if (tecla == KeyEvent.VK_ENTER) {
+
                 executarOpcaoPausa();
             }
+
             return;
         }
 
-        // 3. Volta para o menu principal (JÁ EXISTIA NO SEU CÓDIGO)
+        // 4. VOLTAR AO MENU PRINCIPAL.
         if (tecla == KeyEvent.VK_ESCAPE) {
-            GamePanel.carregarTela(new TelaMenu(largura, altura));
+
+            direcaoLinha = 0;
+            direcaoColuna = 0;
+
+            GamePanel.carregarTela(
+                    new TelaMenu(largura, altura)
+            );
+
             return;
         }
 
-        // 4. Movimento do Jogador com as Setas ou W, A, S, D (SEU CÓDIGO CONTINUA AQUI)
-        if (posicaoJogador != null && mapa != null) {
-            int novaLinha = posicaoJogador.linha();
-            int novaColuna = posicaoJogador.coluna();
+        // 5. MOVIMENTAÇÃO DO JOGADOR.
+        switch (tecla) {
 
-            if (tecla == KeyEvent.VK_UP || tecla == KeyEvent.VK_W) {
-                novaLinha--;
-            } else if (tecla == KeyEvent.VK_DOWN || tecla == KeyEvent.VK_S) {
-                novaLinha++;
-            } else if (tecla == KeyEvent.VK_LEFT || tecla == KeyEvent.VK_A) {
-                novaColuna--;
-            } else if (tecla == KeyEvent.VK_RIGHT || tecla == KeyEvent.VK_D) {
-                novaColuna++;
-            } else {
+            case KeyEvent.VK_UP:
+            case KeyEvent.VK_W:
+
+                direcaoLinha = -1;
+                direcaoColuna = 0;
+
+                break;
+
+            case KeyEvent.VK_DOWN:
+            case KeyEvent.VK_S:
+
+                direcaoLinha = 1;
+                direcaoColuna = 0;
+
+                break;
+
+            case KeyEvent.VK_LEFT:
+            case KeyEvent.VK_A:
+
+                direcaoLinha = 0;
+                direcaoColuna = -1;
+
+                break;
+
+            case KeyEvent.VK_RIGHT:
+            case KeyEvent.VK_D:
+
+                direcaoLinha = 0;
+                direcaoColuna = 1;
+
+                break;
+
+            default:
+
                 return;
-            }
-
-            // Impede processar novamente a posição atual
-            if (novaLinha == posicaoJogador.linha() &&
-                    novaColuna == posicaoJogador.coluna()) {
-                return;
-            }
-
-            // Verifica se a nova posição está dentro do mapa e se não é parede
-            if (novaLinha >= 0 && novaLinha < mapa.getLinhas() &&
-                    novaColuna >= 0 && novaColuna < mapa.getColunas()) {
-
-                if (!mapa.ehParede(novaLinha, novaColuna)) {
-                    // Atualiza a posição do jogador
-                    posicaoJogador = new Posicao(novaLinha, novaColuna);
-
-                    // Verifica os objetos presentes na posição do jogador
-                    List<Coisa> coisasNaPosicao = mapa.oQueTem(novaLinha, novaColuna);
-
-                    for (Coisa coisa : coisasNaPosicao) {
-
-                        // 1. Coleta de itens
-                        if (coisa instanceof Coletavel) {
-                            if (mapa.remover(coisa)) {
-                                gerenciador.adicionarPontos(10);
-                                System.out.println("Item coletado! Pontos: " + gerenciador.getPontos());
-                            }
-                        }
-
-                        // 2. Dano de espinhos
-
-                        else if (coisa instanceof Espinho espinho) {
-
-                            gerenciador.receberDano(espinho);
-
-                            System.out.println(
-                                    "Ai! Espinho atingido. Vidas restantes: "
-                                            + gerenciador.getVidas()
-                            );
-
-                            if (gerenciador.getVidas() <= 0) {
-
-                                System.out.println("Game Over!");
-
-                                gerenciador.registrarFimDePartida();
-
-                                GamePanel.carregarTela(
-                                        new TelaMenu(largura, altura)
-                                );
-
-                                return;
-                            }
-                        }
-
-
-                        // 3. Saída da fase
-                        else if (coisa instanceof Saida) {
-                            if (mapa.pontosRestantes() > 0) {
-                                System.out.println("Você ainda precisa coletar todos os itens!");
-                                continue;
-                            }
-
-                            System.out.println("Fase " + numeroFase + " concluída com sucesso!");
-                            gerenciador.concluirFaseAtual(numeroFase);
-
-                            int proximaFase = numeroFase + 1;
-
-                            if (proximaFase <= GerenciadorPartida.TOTAL_FASES) {
-                                GamePanel.carregarFase(
-                                        largura, altura, proximaFase, gerenciador
-                                );
-                            } else {
-                                GamePanel.carregarTela(
-                                        new TelaMenu(largura, altura)
-                                );
-                            }
-                            return;
-                        }
-                    }
-                }
-            }
         }
+
+        // Inicia deslocamento rapidamente.
+        ticksMovimento = FRAMES_POR_CASA - 1;
     }
 
+
+    // ==========================================
+    // CONTROLES DO MOUSE
+    // ==========================================
+
     public void atualizarMouse(int x, int y) {
-        if (pausada) {
+
+        if (pausada && !gameOver) {
             telaPausa.atualizarMouse(x, y);
         }
     }
 
+
     public void verificarCliquePausa(int x, int y) {
-        if (!pausada) {
+
+        if (!pausada || gameOver) {
             return;
         }
 
@@ -378,7 +715,12 @@ public class TelaJogo implements Tela {
     }
 
 
+    // ==========================================
+    // LIBERAÇÃO DO TECLADO
+    // ==========================================
+
     @Override
     public void keyReleased(KeyEvent e) {
     }
+
 }
