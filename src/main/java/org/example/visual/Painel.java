@@ -8,11 +8,12 @@ import java.awt.Rectangle;      // Representa um retângulo com posição (x, y)
 import java.awt.RenderingHints; // Configurações de qualidade visual (como suavização de serrilhado)
 import java.util.Objects;       // Utilitário para validar parâmetros nulos (requireNonNull)
 
+import org.example.visual.Cores;
+import org.example.visual.EstiloVisual;
+
 // Classe que desenha o HUD (barra superior com fase, corações de vida e pontuação)
 public class Painel {
 
-    static final int LARGURA_CORACAO = 24;
-    static final int ALTURA_CORACAO = 21;
 
     // Atributos imutáveis: a posição da barra na tela e o limite de vidas não mudam durante a partida
     private final Rectangle area;
@@ -93,13 +94,13 @@ public class Painel {
             g2.drawString(textoPontos, x + largura - MARGEM - fm.stringWidth(textoPontos), yTexto);
 
             // 6. Calcula a largura total ocupada por todos os corações + os espaços entre eles
-            int larguraCoracao = LARGURA_CORACAO;
+            int larguraCoracao = EstiloVisual.LARGURA_CORACAO;
             int totalCoracoes = vidasMaximas * larguraCoracao
                     + (vidasMaximas - 1) * ESPACO_CORACOES; // Se há N corações, existem N - 1 espaços entre eles
 
             // Calcula o ponto inicial (x, y) para centralizar o bloco de corações no meio da barra
             int xCoracao = x + (largura - totalCoracoes) / 2;
-            int yCoracao = y + (altura - ALTURA_CORACAO) / 2;
+            int yCoracao = y + (altura - EstiloVisual.ALTURA_CORACAO) / 2;
 
             // 7. Percorre todas as vidas máximas e desenha cada coração lado a lado
             for (int i = 0; i < vidasMaximas; i++) {

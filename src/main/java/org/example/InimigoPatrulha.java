@@ -1,22 +1,63 @@
+
 package org.example;
 
-
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Graphics2D;
 
 public class InimigoPatrulha extends Inimigo {
 
-        public InimigoPatrulha(int linha, int coluna) {
-            super(linha, coluna);
-        }
+    private int direcao = 1;
 
-        @Override
-        public void mover(Mapa mapa) {
-            // Sua lógica de patrulhamento.
-        }
-
-        @Override
-        public void desenhar(Graphics2D g) {
-            // Desenho do inimigo.
-        }
+    public InimigoPatrulha(int linha, int coluna) {
+        super(linha, coluna);
     }
 
+    @Override
+    public void mover(Mapa mapa) {
+
+        // Obtém a posição atual do inimigo
+        int linhaAtual = getLinha();
+        int colunaAtual = getColuna();
+
+        // Calcula a próxima posição
+        int novaLinha = linhaAtual;
+        int novaColuna = colunaAtual + direcao;
+
+        // Verifica os limites do mapa e as paredes
+        if (novaLinha < 0 || novaLinha >= mapa.getLinhas()
+                || novaColuna < 0 || novaColuna >= mapa.getColunas()
+                || mapa.ehParede(novaLinha, novaColuna)) {
+
+            // Inverte a direção
+            direcao *= -1;
+            return;
+        }
+
+        // Atualiza a posição
+        definirPosicao(novaLinha, novaColuna);
+    }
+
+    @Override
+    public void desenhar(Graphics2D g) {
+
+        int tamanho = 32;
+
+        int x = getColuna() * tamanho;
+        int y = getLinha() * tamanho;
+
+        // Corpo do inimigo
+        g.setColor(Color.RED);
+        g.fillOval(
+                x + 4,
+                y + 4,
+                tamanho - 8,
+                tamanho - 8
+        );
+
+        // Olhos
+        g.setColor(Color.WHITE);
+
+        g.fillOval(x + 9, y + 10, 5, 5);
+        g.fillOval(x + 19, y + 10, 5, 5);
+    }
+}

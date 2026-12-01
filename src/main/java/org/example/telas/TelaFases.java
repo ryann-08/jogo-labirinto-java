@@ -13,16 +13,19 @@ import java.awt.event.KeyEvent;
 import org.example.visual.Cores;
 import org.example.visual.EstiloVisual;
 import org.example.Tela;
+import org.example.GerenciadorPartida;
 
 // Tela de selecao das 5 fases (Fase 1 liberada e Fases 2 a 5 bloqueadas)
 public class TelaFases implements Tela {
 
-    private static final int TOTAL_FASES = 5;
 
     private final int largura;
     private final int altura;
-    private final boolean[] liberadas = {true, false, false, false, false};
-    private final Rectangle[] cards = new Rectangle[TOTAL_FASES];
+    private final boolean[] liberadas = new boolean[GerenciadorPartida.TOTAL_FASES];
+
+    private final GerenciadorPartida partida;
+
+    private final Rectangle[] cards = new Rectangle[GerenciadorPartida.TOTAL_FASES];
     private Rectangle botaoVoltar;
 
     private int cardHover = -1;
@@ -31,9 +34,20 @@ public class TelaFases implements Tela {
     private final Font fonteNumero = new Font("SansSerif", Font.BOLD, 34);
     private final Font fonteBotao = new Font("SansSerif", Font.BOLD, 18);
 
-    public TelaFases(int largura, int altura) {
+    public TelaFases(
+            int largura,
+            int altura,
+            GerenciadorPartida partida) {
+
         this.largura = largura;
         this.altura = altura;
+        this.partida = partida;
+
+        // Consulta quais fases estão liberadas
+        for (int n = 1; n <= GerenciadorPartida.TOTAL_FASES; n++) {
+            liberadas[n - 1] = partida.isFaseLiberada(n);
+        }
+
         configurarLayout();
     }
 
@@ -41,11 +55,11 @@ public class TelaFases implements Tela {
     private void configurarLayout() {
         int tamanhoCard = 114;
         int espaco = 18;
-        int larguraTotal = (TOTAL_FASES * tamanhoCard) + ((TOTAL_FASES - 1) * espaco);
+        int larguraTotal = (GerenciadorPartida.TOTAL_FASES * tamanhoCard) + ((GerenciadorPartida.TOTAL_FASES - 1) * espaco);
         int xInicial = (largura - larguraTotal) / 2;
         int yCards = 265;
 
-        for (int i = 0; i < TOTAL_FASES; i++) {
+        for (int i = 0; i < GerenciadorPartida.TOTAL_FASES; i++) {
             cards[i] = new Rectangle(xInicial + i * (tamanhoCard + espaco), yCards, tamanhoCard, tamanhoCard);
         }
 
@@ -54,21 +68,15 @@ public class TelaFases implements Tela {
 
     // Libera uma fase especifica (1 a 5)
     public void desbloquearFase(int numeroFase) {
-        if (numeroFase >= 1 && numeroFase <= TOTAL_FASES) {
+        if (numeroFase >= 1 && numeroFase <= GerenciadorPartida.TOTAL_FASES) {
             liberadas[numeroFase - 1] = true;
         }
     }
 
-    // Define a fase maxima liberada de uma vez
-    public void setFaseMaximaDesbloqueada(int faseMaxima) {
-        for (int i = 0; i < TOTAL_FASES; i++) {
-            liberadas[i] = (i < faseMaxima);
-        }
-    }
 
     public void atualizarMouse(int x, int y) {
         cardHover = -1;
-        for (int i = 0; i < TOTAL_FASES; i++) {
+        for (int i = 0; i < GerenciadorPartida.TOTAL_FASES; i++) {
             if (liberadas[i] && cards[i].contains(x, y)) {
                 cardHover = i;
                 break;
@@ -82,7 +90,7 @@ public class TelaFases implements Tela {
         if (botaoVoltar.contains(x, y)) {
             return 0;
         }
-        for (int i = 0; i < TOTAL_FASES; i++) {
+        for (int i = 0; i < GerenciadorPartida.TOTAL_FASES; i++) {
             if (liberadas[i] && cards[i].contains(x, y)) {
                 return i + 1;
             }
@@ -154,7 +162,7 @@ public class TelaFases implements Tela {
         EstiloVisual.desenharFundo(g2d, largura, altura);
         EstiloVisual.desenharLogo(g2d, largura, 145);
 
-        for (int i = 0; i < TOTAL_FASES; i++) {
+        for (int i = 0; i < GerenciadorPartida.TOTAL_FASES; i++) {
             desenharCard(g2d, i);
         }
 

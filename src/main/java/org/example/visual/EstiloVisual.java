@@ -13,8 +13,12 @@ import java.awt.image.BufferedImage;
 // Funcoes de desenho compartilhadas entre as telas do jogo
 public final class EstiloVisual {
 
-    private EstiloVisual() {
-    }
+        private EstiloVisual() {
+        }
+
+        public static final int PIXEL_CORACAO = 3;
+        public static final int LARGURA_CORACAO = 8 * PIXEL_CORACAO;
+        public static final int ALTURA_CORACAO = 7 * PIXEL_CORACAO;
 
     // Desenha o fundo de Sao Paulo com a moldura roxa
     public static void desenharFundo(Graphics2D g2d, int largura, int altura) {
@@ -188,7 +192,7 @@ public final class EstiloVisual {
                 {0, 0, 1, 1, 1, 1, 0, 0},
                 {0, 0, 0, 1, 1, 0, 0, 0}
         };
-        int p = 3;
+        int p = PIXEL_CORACAO;
         g2d.setColor(cheio ? Cores.INIMIGO : Cores.FASE_BLOQUEADA_BORDA);
         for (int l = 0; l < matriz.length; l++) {
             for (int c = 0; c < matriz[l].length; c++) {

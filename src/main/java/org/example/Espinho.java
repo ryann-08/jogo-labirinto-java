@@ -14,7 +14,15 @@ import java.util.Objects;
  * Esta classe representa o objeto e é responsável apenas por desenhá-lo.
  * A lógica de colisão deve ser executada pela classe que controla a partida.
  */
-public class Espinho extends Coisa {
+public class Espinho extends Coisa implements Perigoso {
+
+
+    private static final int DANO = 1;
+
+    @Override
+    public int getDano() {
+        return DANO;
+    }
 
     // Dimensão de cada célula da grade, em pixels.
     private static final int TAMANHO_CELULA = 32;

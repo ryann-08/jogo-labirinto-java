@@ -6,6 +6,8 @@ import org.example.telas.TelaMenu;
 public class JanelaPrincipal extends JFrame { // Herda de JFrame para se tornar a nossa janela principal
 
     public JanelaPrincipal() {
+
+
         // Criando a nossa "TV" (a janela principal do jogo)
         // (Como estamos usando herança, configuramos o título direto na classe)
         setTitle("Jogo de Labirinto");
@@ -38,7 +40,7 @@ public class JanelaPrincipal extends JFrame { // Herda de JFrame para se tornar 
         setVisible(true);
 
         // Dá a partida no Game Loop (inicia a Thread rodando a 60 FPS)
-        painelDoJoboRodando: // (mantido o seu fluxo normal)
+         // (mantido o seu fluxo normal)
         painelDoJogo.iniciarGameLoop();
     }
 

@@ -15,19 +15,19 @@ import org.example.telas.TelaFases;
 import org.example.telas.TelaConfiguracoes;
 import org.example.TelaJogo;
 
-public class GamePanel extends JPanel implements Runnable {
+public class GamePanel extends JPanel {
+
 
     public static final int LARGURA = 760;
     public static final int ALTURA = 560;
 
-    private Thread gameThread;
-    private boolean rodando = false;
 
-    private final int FPS = 60;
-    private final long TEMPO_POR_FRAME = 1000000000 / FPS;
+
 
     private static Tela telaAtual;
-    private boolean jogoPausado = false;
+
+
+
 
     public GamePanel() {
         setPreferredSize(new Dimension(LARGURA, ALTURA));
@@ -36,23 +36,18 @@ public class GamePanel extends JPanel implements Runnable {
 
         // Ouvinte de teclado
         addKeyListener(new KeyAdapter() {
+
             @Override
             public void keyPressed(KeyEvent e) {
                 if (telaAtual != null) {
+
                     int codigoTecla = e.getKeyCode();
 
-                    if (codigoTecla == KeyEvent.VK_P) {
-                        jogoPausado = !jogoPausado;
-                        if (jogoPausado) {
-                            System.out.println("Jogo Pausado!");
-                        } else {
-                            System.out.println("Jogo Retomado!");
-                        }
-                    }
-
                     if (codigoTecla == KeyEvent.VK_ESCAPE) {
-                        System.out.println("Voltando para o Menu Principal...");
-                        GamePanel.carregarTela(new TelaMenu(LARGURA, ALTURA));
+                        if (telaAtual instanceof TelaJogo) {
+                            carregarTela(new TelaMenu(LARGURA, ALTURA));
+                            return;
+                        }
                     }
 
                     telaAtual.keyPressed(e);
@@ -74,11 +69,19 @@ public class GamePanel extends JPanel implements Runnable {
                         if (acao.equals("SAIR")) {
                             System.exit(0);
                         } else if (acao.equals("JOGAR") || acao.equals("FASES")) {
-                            GamePanel.carregarTela(new TelaFases(LARGURA, ALTURA));
+                            GamePanel.carregarTela(
+                                    new TelaFases(LARGURA, ALTURA, partida)
+                            );
                             System.out.println("Indo para a seleção de fases...");
                         } else if (acao.equals("CONFIGURACOES")) {
                             GamePanel.carregarTela(new TelaConfiguracoes(LARGURA, ALTURA));
                             System.out.println("Abrindo configurações...");
+                        }
+                        else if (telaAtual instanceof TelaJogo) {
+
+                            TelaJogo jogo = (TelaJogo) telaAtual;
+
+                            jogo.verificarCliquePausa(e.getX(), e.getY());
                         }
                     }
                 } else if (telaAtual instanceof TelaFases) {
@@ -90,7 +93,9 @@ public class GamePanel extends JPanel implements Runnable {
                         System.out.println("Voltando para o Menu Principal...");
                     } else if (escolha > 0) {
                         System.out.println("Iniciando a Fase: " + escolha);
-                        GamePanel.carregarTela(new TelaJogo(LARGURA, ALTURA, escolha));
+                        GamePanel.carregarTela(
+                                new TelaJogo(LARGURA, ALTURA, escolha, partida)
+                        );
                     }
                 } else if (telaAtual instanceof TelaConfiguracoes) {
                     TelaConfiguracoes config = (TelaConfiguracoes) telaAtual;
@@ -117,6 +122,10 @@ public class GamePanel extends JPanel implements Runnable {
                 } else if (telaAtual instanceof TelaConfiguracoes) {
                     ((TelaConfiguracoes) telaAtual).atualizarMouse(e.getX(), e.getY());
                 }
+                else if (telaAtual instanceof TelaJogo) {
+
+                    ((TelaJogo) telaAtual).atualizarMouse(e.getX(), e.getY());
+                }
             }
         });
     }
@@ -126,38 +135,21 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     public void iniciarGameLoop() {
-        gameThread = new Thread(this);
-        rodando = true;
-        gameThread.start();
+        timer.start();
     }
 
-    @Override
-    public void run() {
-        long ultimoTempo = System.nanoTime();
-        long tempoAcumulado = 0;
 
-        while (rodando) {
-            long agora = System.nanoTime();
-            long tempoDecorrido = agora - ultimoTempo;
-            ultimoTempo = agora;
-            tempoAcumulado += tempoDecorrido;
 
-            if (tempoAcumulado >= TEMPO_POR_FRAME) {
+    private static final int FPS = 60;
+
+    private final javax.swing.Timer timer =
+            new javax.swing.Timer(1000 / FPS, e -> {
                 atualizar();
                 repaint();
-                tempoAcumulado -= TEMPO_POR_FRAME;
-            }
-
-            try {
-                Thread.sleep(2);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }
-    }
+            });
 
     private void atualizar() {
-        if (telaAtual != null && !jogoPausado) {
+        if (telaAtual != null) {
             telaAtual.atualizar();
         }
     }
@@ -171,4 +163,37 @@ public class GamePanel extends JPanel implements Runnable {
             telaAtual.desenhar(g2d);
         }
     }
+    private static final GerenciadorPartida partida = new GerenciadorPartida();
+
+    public static GerenciadorPartida getPartida() {
+        return partida;
+    }
+    public static void carregarFase(
+            int largura,
+            int altura,
+            int numeroFase,
+            GerenciadorPartida gerenciador) {
+
+        try {
+            TelaJogo novaTela = new TelaJogo(
+                    largura,
+                    altura,
+                    numeroFase,
+                    gerenciador
+            );
+
+            carregarTela(novaTela);
+
+        } catch (IllegalStateException e) {
+
+            e.printStackTrace();
+
+            System.out.println(
+                    "Não foi possível carregar a fase " + numeroFase
+            );
+
+            carregarTela(new TelaFases(largura, altura, gerenciador));
+        }
+    }
+
 }
