@@ -1,8 +1,10 @@
 
-package org.example;
+package org.example.entidades;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+
+import org.example.mapa.Mapa;
 import org.example.visual.Cores;
 
 public class InimigoPatrulha extends Inimigo {

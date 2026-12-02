@@ -1,4 +1,6 @@
-package org.example;
+package org.example.entidades.comportamento;
+
+import org.example.mapa.Mapa;
 
 // Contrato para objetos que precisam agir a cada ciclo do jogo (ex: inimigos)
 public interface Atualizavel {

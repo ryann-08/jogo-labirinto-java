@@ -8,7 +8,7 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.KeyEvent;
 
-import org.example.Tela;
+import org.example.jogo.GamePanel;
 import org.example.visual.Cores;
 import org.example.visual.EstiloVisual;
 
@@ -28,7 +28,7 @@ public class TelaConfiguracoes implements Tela {
     public void keyPressed(KeyEvent e) {
         // Se apertar ESC aqui dentro, volta para o menu também
         if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
-            org.example.GamePanel.carregarTela(new TelaMenu(largura, altura));
+            GamePanel.carregarTela(new TelaMenu(largura, altura));
         }
     }
 

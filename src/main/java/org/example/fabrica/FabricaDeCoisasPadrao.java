@@ -1,4 +1,6 @@
-package org.example;
+package org.example.fabrica;
+
+import org.example.entidades.*;
 
 /**
  * Implementação concreta da fábrica responsável por transformar os símbolos

@@ -1,4 +1,6 @@
-package org.example;
+package org.example.entidades;
+
+import org.example.entidades.comportamento.Coletavel;
 
 import java.awt.Color;
 import java.awt.Graphics2D;

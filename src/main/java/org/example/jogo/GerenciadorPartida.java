@@ -1,5 +1,7 @@
 
-package org.example;
+package org.example.jogo;
+import org.example.entidades.comportamento.Perigoso;
+
 import java.util.Arrays;
 
 // Gerencia vidas, pontos, histórico e desbloqueio das fases.

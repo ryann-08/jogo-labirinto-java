@@ -3,13 +3,11 @@ package org.example.telas;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.KeyEvent;
 
-import org.example.Tela;
 import org.example.visual.Cores;
 import org.example.visual.EstiloVisual;
 

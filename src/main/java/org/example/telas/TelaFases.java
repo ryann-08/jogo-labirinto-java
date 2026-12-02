@@ -4,7 +4,6 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
@@ -12,8 +11,7 @@ import java.awt.event.KeyEvent;
 
 import org.example.visual.Cores;
 import org.example.visual.EstiloVisual;
-import org.example.Tela;
-import org.example.GerenciadorPartida;
+import org.example.jogo.GerenciadorPartida;
 
 // Tela de selecao das 5 fases (Fase 1 liberada e Fases 2 a 5 bloqueadas)
 public class TelaFases implements Tela {

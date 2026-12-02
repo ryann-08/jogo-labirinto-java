@@ -1,5 +1,8 @@
 
-package org.example;
+package org.example.mapa;
+
+import org.example.entidades.comportamento.Coletavel;
+import org.example.entidades.Coisa;
 
 import java.util.ArrayList;
 import java.util.Collections;

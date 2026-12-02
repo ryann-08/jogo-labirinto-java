@@ -1,4 +1,6 @@
-package org.example;
+package org.example.fabrica;
+
+import org.example.entidades.Coisa;
 
 public interface FabricaDeCoisas {
     /**

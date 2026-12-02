@@ -1,5 +1,5 @@
 
-package org.example;
+package org.example.telas;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -9,10 +9,20 @@ import java.awt.Rectangle;
 import java.util.List;
 import java.util.Objects;
 
+import org.example.entidades.comportamento.Atualizavel;
+import org.example.entidades.comportamento.Coletavel;
+import org.example.jogo.GamePanel;
+import org.example.jogo.GerenciadorPartida;
+import org.example.entidades.Coisa;
+import org.example.entidades.Espinho;
+import org.example.entidades.Inimigo;
+import org.example.entidades.Saida;
+import org.example.fabrica.FabricaDeCoisasPadrao;
+import org.example.mapa.CarregadorDeFase;
+import org.example.mapa.Mapa;
+import org.example.mapa.Posicao;
 import org.example.visual.Painel;
-import org.example.telas.TelaPausa;
 import org.example.visual.EstiloVisual;
-import org.example.telas.TelaMenu;
 import org.example.visual.Cores;
 
 public class TelaJogo implements Tela {

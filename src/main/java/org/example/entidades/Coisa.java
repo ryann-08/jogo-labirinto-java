@@ -1,4 +1,4 @@
-package org.example;
+package org.example.entidades;
 
 import java.awt.Graphics2D; //Biblioteca gráfica do Java usada para desenhar formas e imagens na tela
 

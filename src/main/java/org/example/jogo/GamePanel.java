@@ -1,4 +1,4 @@
-package org.example;
+package org.example.jogo;
 
 import javax.swing.JPanel;
 import java.awt.Dimension;
@@ -10,10 +10,8 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
-import org.example.telas.TelaMenu;
-import org.example.telas.TelaFases;
-import org.example.telas.TelaConfiguracoes;
-import org.example.TelaJogo;
+
+import org.example.telas.*;
 
 public class GamePanel extends JPanel {
 

@@ -1,4 +1,4 @@
-package org.example;
+package org.example.mapa;
 
 // record cria uma classe imutável para guardar dados: gera automaticamente atributos final,
 // construtor, equals(), hashCode(), toString() e os métodos de leitura linha() e coluna()

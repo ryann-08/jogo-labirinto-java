@@ -1,5 +1,9 @@
 
-package org.example;
+package org.example.entidades;
+
+import org.example.entidades.comportamento.Atualizavel;
+import org.example.mapa.Mapa;
+import org.example.entidades.comportamento.Perigoso;
 
 public abstract class Inimigo extends Coisa
         implements Perigoso, Atualizavel {

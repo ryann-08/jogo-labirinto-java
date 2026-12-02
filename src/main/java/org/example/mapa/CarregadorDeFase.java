@@ -1,5 +1,8 @@
 
-package org.example;
+package org.example.mapa;
+
+import org.example.entidades.Coisa;
+import org.example.fabrica.FabricaDeCoisas;
 
 import java.io.BufferedReader;
 import java.io.IOException;

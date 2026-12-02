@@ -1,7 +1,8 @@
 package org.example;
 
 import javax.swing.JFrame;
-import org.example.telas.TelaMenu;
+
+import org.example.jogo.GamePanel;
 
 public class JanelaPrincipal extends JFrame { // Herda de JFrame para se tornar a nossa janela principal
 
