@@ -19,12 +19,22 @@ public final class Cores {
     // Cores das entidades do jogo
     public static final Color JOGADOR = Color.decode("#36DDF2");
     public static final Color PONTUACAO = Color.decode("#FFE16B");
-    public static final Color PONTO = Color.decode("#FF9F1C");
+    // Cores das moedas e itens coletáveis
+    public static final Color PONTO = Color.decode("#FFB52E");
+    public static final Color PONTO_CONTORNO = Color.decode("#0B1026");
+    public static final Color PONTO_BRILHO = Color.decode("#FFF0B4");
     public static final Color INIMIGO = Color.decode("#FF304F");
     public static final Color ESPINHO = Color.decode("#E53935");
     public static final Color ESPINHO_CONTORNO = Color.decode("#7F1D1D");
 
-    public static final Color SAIDA = Color.decode("#A8F06A");
+
+    // Cores do portal de saída
+    public static final Color SAIDA = Color.decode("#7FE3C5");
+    public static final Color SAIDA_INTERIOR = Color.decode("#102F38");
+    public static final Color SAIDA_PORTA = Color.decode("#235E56");
+    public static final Color SAIDA_DETALHE = Color.decode("#D7FFF2");
+
+
     // Elementos de UI e botoes
     public static final Color BOTAO_NORMAL = Color.decode("#168CAB");
     public static final Color BOTAO_HOVER = Color.decode("#36DDF2");

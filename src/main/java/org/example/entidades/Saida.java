@@ -21,13 +21,6 @@ public class Saida extends Coisa {
     // Dimensão de cada célula da grade, em pixels.
     private static final int TAMANHO_CELULA = 32;
 
-    // Cor escura do interior do portal e da porta.
-    private static final Color COR_INTERIOR =
-            new Color(18, 48, 43);
-
-    private static final Color COR_PORTA =
-            new Color(25, 83, 68);
-
     /**
      * Cria a saída na coordenada informada.
      */
@@ -59,7 +52,7 @@ public class Saida extends Coisa {
             );
 
             // 1. Fundo escuro do portal.
-            g2.setColor(COR_INTERIOR);
+            g2.setColor(Cores.SAIDA_INTERIOR);
             g2.fillRoundRect(
                     origemX + 4,
                     origemY + 3,
@@ -69,7 +62,7 @@ public class Saida extends Coisa {
                     12
             );
 
-            // 2. Moldura externa verde neon.
+            // 2. Moldura externa verde-água.
             g2.setColor(Cores.SAIDA);
             g2.setStroke(new BasicStroke(2.5f));
             g2.drawRoundRect(
@@ -82,7 +75,7 @@ public class Saida extends Coisa {
             );
 
             // 3. Desenha a estrutura da porta.
-            g2.setColor(COR_PORTA);
+            g2.setColor(Cores.SAIDA_PORTA);
             g2.fillRoundRect(
                     origemX + 10,
                     origemY + 6,
@@ -105,6 +98,7 @@ public class Saida extends Coisa {
             );
 
             // 5. Detalhe interno da porta.
+            g2.setColor(Cores.SAIDA_DETALHE);
             g2.setStroke(new BasicStroke(1f));
             g2.drawLine(
                     origemX + 13,
