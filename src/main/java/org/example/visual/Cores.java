@@ -19,7 +19,7 @@ public final class Cores {
     // Cores das entidades do jogo
     public static final Color JOGADOR = Color.decode("#36DDF2");
     public static final Color PONTUACAO = Color.decode("#FFE16B");
-    public static final Color PONTO = Color.decode("#A5FFFF");
+    public static final Color PONTO = Color.decode("#FF9F1C");
     public static final Color INIMIGO = Color.decode("#FF304F");
     public static final Color ESPINHO = Color.decode("#E53935");
     public static final Color ESPINHO_CONTORNO = Color.decode("#7F1D1D");
