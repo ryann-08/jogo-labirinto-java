@@ -24,19 +24,39 @@ public final class Cores {
     public static final Color PONTUACAO = Color.decode("#FFE16B");
 
     // Cores das moedas e itens coletáveis
-    public static final Color PONTO = Color.decode("#FFB52E");
-    public static final Color PONTO_CONTORNO = Color.decode("#0B1026");
-    public static final Color PONTO_BRILHO = Color.decode("#FFF0B4");
+    // Cores das moedas e itens coletáveis
+    public static final Color PONTO =
+            Color.decode("#FF8A00");
+
+    public static final Color PONTO_CONTORNO =
+            Color.decode("#0B1026");
+
+    public static final Color PONTO_BRILHO =
+            Color.decode("#FFF2D6");
+
+    // Aura luminosa com transparência
+    public static final Color PONTO_AURA =
+            new Color(255, 138, 0, 95);
+
+
     public static final Color INIMIGO = Color.decode("#FF304F");
     public static final Color ESPINHO = Color.decode("#E53935");
     public static final Color ESPINHO_CONTORNO = Color.decode("#7F1D1D");
 
 
     // Cores do portal de saída
-    public static final Color SAIDA = Color.decode("#7FE3C5");
-    public static final Color SAIDA_INTERIOR = Color.decode("#102F38");
-    public static final Color SAIDA_PORTA = Color.decode("#235E56");
-    public static final Color SAIDA_DETALHE = Color.decode("#D7FFF2");
+
+    public static final Color SAIDA =
+            Color.decode("#65489F");
+
+    public static final Color SAIDA_INTERIOR =
+            Color.decode("#17132F");
+
+    public static final Color SAIDA_PORTA =
+            Color.decode("#B9A7E8");
+
+    public static final Color SAIDA_DETALHE =
+            Color.decode("#FFF4D6");
 
 
     // Elementos de UI e botoes

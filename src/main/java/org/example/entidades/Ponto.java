@@ -42,8 +42,9 @@ public class Ponto extends Coisa implements Coletavel {
         int origemX = getColuna() * TAMANHO_CELULA;
         int origemY = getLinha() * TAMANHO_CELULA;
 
-        // Define o tamanho da moeda.
-        int diametro = 12;
+
+// Define o tamanho da moeda.
+        int diametro = 16;
 
         int x = origemX + (TAMANHO_CELULA - diametro) / 2;
         int y = origemY + (TAMANHO_CELULA - diametro) / 2;
@@ -51,24 +52,41 @@ public class Ponto extends Coisa implements Coletavel {
         Graphics2D g2 = (Graphics2D) g.create();
 
         try {
-            // Suaviza as bordas do círculo.
+
+            // Suaviza as bordas.
             g2.setRenderingHint(
                     RenderingHints.KEY_ANTIALIASING,
                     RenderingHints.VALUE_ANTIALIAS_ON
             );
 
-            // 1. Preenchimento dourado da moeda.
+            // 1. Aura luminosa externa.
+            g2.setColor(Cores.PONTO_AURA);
+            g2.fillOval(
+                    x - 3,
+                    y - 3,
+                    diametro + 6,
+                    diametro + 6
+            );
+
+            // 2. Borda escura para destacar sobre qualquer cenário.
+            g2.setColor(Cores.PONTO_CONTORNO);
+            g2.fillOval(
+                    x - 1,
+                    y - 1,
+                    diametro + 2,
+                    diametro + 2
+            );
+
+            // 3. Preenchimento laranja da moeda.
             g2.setColor(Cores.PONTO);
             g2.fillOval(x, y, diametro, diametro);
 
-            // 2. Pequeno brilho interno.
+            // 4. Brilho interno.
             g2.setColor(Cores.PONTO_BRILHO);
-            g2.fillOval(x + 2, y + 2, 3, 3);
+            g2.fillOval(x + 3, y + 3, 4, 4);
 
-            // 3. Contorno azul-marinho para melhorar o contraste.
-            g2.setColor(Cores.PONTO_CONTORNO);
-            g2.setStroke(new BasicStroke(1.5f));
-            g2.drawOval(x, y, diametro, diametro);
+            // 5. Pequeno reflexo adicional.
+            g2.fillOval(x + 9, y + 4, 2, 2);
 
         } finally {
             // Libera a cópia do contexto gráfico.
