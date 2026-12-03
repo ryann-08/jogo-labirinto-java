@@ -8,7 +8,10 @@ public final class Cores {
     // Paleta principal das telas e do labirinto
     public static final Color FUNDO = Color.decode("#0B1026");
     public static final Color PAREDE = Color.decode("#35206D");
-    public static final Color PAREDE_CLARA = Color.decode("#AFC8E8");
+
+    // Cores das paredes do labirinto
+    public static final Color PAREDE_CLARA = Color.decode("#0B4B6B");
+    public static final Color PAREDE_BORDA = Color.decode("#36DDF2");
     public static final Color PAREDE_SOMBRA = Color.decode("#1E1145");
     public static final Color DESTAQUE = Color.decode("#7045C5");
     public static final Color BORDA_TELA = Color.decode("#4C32A8");

@@ -24,6 +24,7 @@ import org.example.mapa.Posicao;
 import org.example.visual.Painel;
 import org.example.visual.EstiloVisual;
 import org.example.visual.Cores;
+import java.awt.BasicStroke;
 
 public class TelaJogo implements Tela {
 
@@ -43,9 +44,10 @@ public class TelaJogo implements Tela {
     private final Font fonteHUD =
             new Font("SansSerif", Font.BOLD, 16);
 
+    //tamanho do labirinto tanto largura quanto altura
     private static final int TAMANHO_CELULA = 32;
     private static final int OFFSET_X = 60;
-    private static final int OFFSET_Y = 80;
+    private static final int OFFSET_Y = 64;
 
     private static final int FRAMES_INVULNERABILIDADE = 90;
     private static final int FRAMES_POR_CASA = 4;
@@ -389,20 +391,45 @@ public class TelaJogo implements Tela {
 
         if (mapa != null) {
 
-            // 1. Desenha paredes.
-            g2d.setColor(Cores.PAREDE_CLARA);
+
+
+            // 1. Desenha as sombras das paredes.
+            g2d.setColor(Cores.PAREDE_SOMBRA);
 
             for (int linha = 0; linha < mapa.getLinhas(); linha++) {
-
                 for (int coluna = 0; coluna < mapa.getColunas(); coluna++) {
 
                     if (mapa.ehParede(linha, coluna)) {
 
-                        int x = OFFSET_X +
-                                (coluna * TAMANHO_CELULA);
+                        int x = OFFSET_X + (coluna * TAMANHO_CELULA);
+                        int y = OFFSET_Y + (linha * TAMANHO_CELULA);
 
-                        int y = OFFSET_Y +
-                                (linha * TAMANHO_CELULA);
+                        // Sombra deslocada para baixo e para a direita.
+                        g2d.fillRoundRect(
+                                x + 2,
+                                y + 3,
+                                TAMANHO_CELULA,
+                                TAMANHO_CELULA,
+                                8,
+                                8
+                        );
+                    }
+                }
+            }
+
+            // 2. Desenha o preenchimento e o contorno das paredes.
+            g2d.setStroke(new BasicStroke(1.2f));
+
+            for (int linha = 0; linha < mapa.getLinhas(); linha++) {
+                for (int coluna = 0; coluna < mapa.getColunas(); coluna++) {
+
+                    if (mapa.ehParede(linha, coluna)) {
+
+                        int x = OFFSET_X + (coluna * TAMANHO_CELULA);
+                        int y = OFFSET_Y + (linha * TAMANHO_CELULA);
+
+                        // Preenchimento azul-petróleo.
+                        g2d.setColor(Cores.PAREDE_CLARA);
 
                         g2d.fillRoundRect(
                                 x,
@@ -412,9 +439,22 @@ public class TelaJogo implements Tela {
                                 8,
                                 8
                         );
+
+                        // Contorno ciano.
+                        g2d.setColor(Cores.PAREDE_BORDA);
+
+                        g2d.drawRoundRect(
+                                x + 1,
+                                y + 1,
+                                TAMANHO_CELULA - 2,
+                                TAMANHO_CELULA - 2,
+                                8,
+                                8
+                        );
                     }
                 }
             }
+
 
             // 2. Desenha objetos e itens.
             Graphics2D gMapa =
