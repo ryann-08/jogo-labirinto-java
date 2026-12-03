@@ -1,9 +1,9 @@
 package org.example.entidades;
 
 import org.example.entidades.comportamento.Perigoso;
-
+import org.example.visual.Cores;
 import java.awt.BasicStroke;
-import java.awt.Color;
+
 import java.awt.Graphics2D;
 import java.awt.Polygon;
 import java.awt.RenderingHints;
@@ -28,10 +28,6 @@ public class Espinho extends Coisa implements Perigoso {
 
     // Dimensão de cada célula da grade, em pixels.
     private static final int TAMANHO_CELULA = 32;
-
-    // Cor laranja usada para indicar perigo.
-    private static final Color COR_ESPINHO = new Color(255, 122, 47);
-    private static final Color COR_CONTORNO = new Color(112, 35, 25);
 
     /**
      * Cria um espinho na posição recebida.
@@ -76,12 +72,12 @@ public class Espinho extends Coisa implements Perigoso {
                     RenderingHints.VALUE_ANTIALIAS_ON
             );
 
-            // Preenche o triângulo com a cor de perigo.
-            g2.setColor(COR_ESPINHO);
+            // Preenche o triângulo com vermelho.
+            g2.setColor(Cores.ESPINHO);
             g2.fillPolygon(triangulo);
 
-            // Desenha o contorno para destacar o objeto sobre o chão.
-            g2.setColor(COR_CONTORNO);
+            // Desenha o contorno vermelho escuro.
+            g2.setColor(Cores.ESPINHO_CONTORNO);
             g2.setStroke(new BasicStroke(2f));
             g2.drawPolygon(triangulo);
         } finally {

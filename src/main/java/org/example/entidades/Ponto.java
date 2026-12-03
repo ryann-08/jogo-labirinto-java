@@ -1,8 +1,9 @@
+
 package org.example.entidades;
 
 import org.example.entidades.comportamento.Coletavel;
+import org.example.visual.Cores;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.Objects;
@@ -17,12 +18,7 @@ import java.util.Objects;
 public class Ponto extends Coisa implements Coletavel {
 
     // O projeto utiliza uma grade de 20 colunas por 15 linhas, com células de 32 px.
-    // Coisa.desenhar(Graphics2D) não recebe o tamanho da célula, por isso esta
-    // implementação utiliza o tamanho de célula definido no escopo atual do projeto.
     private static final int TAMANHO_CELULA = 32;
-
-    // Cor amarela usada para destacar o item coletável.
-    private static final Color COR_PONTO = new Color(255, 225, 107);
 
     /**
      * Cria um ponto na coordenada indicada.
@@ -51,6 +47,7 @@ public class Ponto extends Coisa implements Coletavel {
         int y = origemY + (TAMANHO_CELULA - diametro) / 2;
 
         Graphics2D g2 = (Graphics2D) g.create();
+
         try {
             // Suaviza a borda do círculo.
             g2.setRenderingHint(
@@ -58,15 +55,16 @@ public class Ponto extends Coisa implements Coletavel {
                     RenderingHints.VALUE_ANTIALIAS_ON
             );
 
-            // Preenche o círculo com a cor de pontuação.
-            g2.setColor(COR_PONTO);
+            // Utiliza a cor centralizada no Cores.java.
+            g2.setColor(Cores.PONTO);
             g2.fillOval(x, y, diametro, diametro);
 
-            // Adiciona um pequeno contorno para melhorar o contraste.
-            g2.setColor(COR_PONTO.darker());
+            // Adiciona um contorno para melhorar o contraste.
+            g2.setColor(Cores.PONTO.darker());
             g2.drawOval(x, y, diametro, diametro);
+
         } finally {
-            // Libera a cópia do contexto gráfico mesmo se ocorrer alguma exceção.
+            // Libera a cópia do contexto gráfico.
             g2.dispose();
         }
     }

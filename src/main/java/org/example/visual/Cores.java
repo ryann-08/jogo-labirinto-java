@@ -8,7 +8,7 @@ public final class Cores {
     // Paleta principal das telas e do labirinto
     public static final Color FUNDO = Color.decode("#0B1026");
     public static final Color PAREDE = Color.decode("#35206D");
-    public static final Color PAREDE_CLARA = Color.decode("#5B3BB0");
+    public static final Color PAREDE_CLARA = Color.decode("#AFC8E8");
     public static final Color PAREDE_SOMBRA = Color.decode("#1E1145");
     public static final Color DESTAQUE = Color.decode("#7045C5");
     public static final Color BORDA_TELA = Color.decode("#4C32A8");
@@ -16,11 +16,12 @@ public final class Cores {
     // Cores das entidades do jogo
     public static final Color JOGADOR = Color.decode("#36DDF2");
     public static final Color PONTUACAO = Color.decode("#FFE16B");
-    public static final Color PONTO = PONTUACAO;
-    public static final Color INIMIGO = Color.decode("#FF527A");
-    public static final Color SAIDA = Color.decode("#A8F06A");
-    public static final Color ESPINHO = Color.decode("#FF7A2F");
+    public static final Color PONTO = Color.decode("#A5FFFF");
+    public static final Color INIMIGO = Color.decode("#FF304F");
+    public static final Color ESPINHO = Color.decode("#E53935");
+    public static final Color ESPINHO_CONTORNO = Color.decode("#7F1D1D");
 
+    public static final Color SAIDA = Color.decode("#A8F06A");
     // Elementos de UI e botoes
     public static final Color BOTAO_NORMAL = Color.decode("#168CAB");
     public static final Color BOTAO_HOVER = Color.decode("#36DDF2");
