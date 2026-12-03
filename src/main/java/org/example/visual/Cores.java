@@ -16,9 +16,13 @@ public final class Cores {
     public static final Color DESTAQUE = Color.decode("#7045C5");
     public static final Color BORDA_TELA = Color.decode("#4C32A8");
 
-    // Cores das entidades do jogo
+    // Cores do personagem futurista alvinegro
     public static final Color JOGADOR = Color.decode("#36DDF2");
+    public static final Color JOGADOR_CONTORNO = Color.decode("#11131A");
+    public static final Color JOGADOR_BRANCO = Color.decode("#F4F4F4");
+
     public static final Color PONTUACAO = Color.decode("#FFE16B");
+
     // Cores das moedas e itens coletáveis
     public static final Color PONTO = Color.decode("#FFB52E");
     public static final Color PONTO_CONTORNO = Color.decode("#0B1026");

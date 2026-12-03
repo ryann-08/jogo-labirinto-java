@@ -4,19 +4,19 @@ package org.example.telas;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
-import java.awt.event.KeyEvent;
 import java.awt.Rectangle;
+import java.awt.event.KeyEvent;
 import java.util.List;
 import java.util.Objects;
 
-import org.example.entidades.comportamento.Atualizavel;
-import org.example.entidades.comportamento.Coletavel;
-import org.example.jogo.GamePanel;
-import org.example.jogo.GerenciadorPartida;
 import org.example.entidades.Coisa;
 import org.example.entidades.Espinho;
 import org.example.entidades.Inimigo;
 import org.example.entidades.Saida;
+import org.example.entidades.comportamento.Atualizavel;
+import org.example.entidades.comportamento.Coletavel;
+import org.example.jogo.GamePanel;
+import org.example.jogo.GerenciadorPartida;
 import org.example.fabrica.FabricaDeCoisasPadrao;
 import org.example.mapa.CarregadorDeFase;
 import org.example.mapa.Mapa;
@@ -25,6 +25,8 @@ import org.example.visual.Painel;
 import org.example.visual.EstiloVisual;
 import org.example.visual.Cores;
 import java.awt.BasicStroke;
+import java.awt.RenderingHints;
+
 
 public class TelaJogo implements Tela {
 
@@ -59,8 +61,8 @@ public class TelaJogo implements Tela {
 
     private int framesInvulnerabilidade = 0;
 
-        // Pontuação ao entrar na fase (usada para "REINICIAR FASE")
-         private final int pontosNoInicioDaFase;
+    // Pontuação ao entrar na fase (usada para "REINICIAR FASE").
+    private final int pontosNoInicioDaFase;
 
     private final Painel painel;
 
@@ -215,7 +217,7 @@ public class TelaJogo implements Tela {
                     return;
                 }
                 // 2º checkpoint: o jogador pode ter andado até um inimigo.
-                      verificarColisaoInimigo();
+                verificarColisaoInimigo();
             }
         }
 
@@ -234,39 +236,36 @@ public class TelaJogo implements Tela {
         int novaColuna =
                 posicaoJogador.coluna() + direcaoColuna;
 
-        // Verifica limites do mapa.
+        // Verifica se a próxima posição está dentro dos limites do mapa.
         if (novaLinha < 0 || novaLinha >= mapa.getLinhas()
                 || novaColuna < 0 || novaColuna >= mapa.getColunas()) {
 
             direcaoLinha = 0;
             direcaoColuna = 0;
-
-
-
             return true;
         }
 
-        // Verifica paredes.
+        // Verifica se existe uma parede na próxima posição.
         if (mapa.ehParede(novaLinha, novaColuna)) {
-
             direcaoLinha = 0;
             direcaoColuna = 0;
-
             return true;
         }
 
-        // Atualiza posição do jogador.
+        // Atualiza a posição do jogador.
         posicaoJogador = new Posicao(novaLinha, novaColuna);
-                // Se a próxima célula é parede (ou borda), o deslize termina agora.
-                        // Assim o jogador já pode escolher outra direção sem esperar outro ciclo.
-                                if (mapa.ehParede(
-                +                posicaoJogador.linha() + direcaoLinha,
-                +                posicaoJogador.coluna() + direcaoColuna)) {
-                                    direcaoLinha = 0;
-                        direcaoColuna = 0;
-                    }
 
-        // Consulta objetos na nova posição.
+        // Se a próxima célula for parede ou estiver fora do mapa,
+        // interrompe o deslize imediatamente.
+        int proximaLinha = posicaoJogador.linha() + direcaoLinha;
+        int proximaColuna = posicaoJogador.coluna() + direcaoColuna;
+
+        if (mapa.ehParede(proximaLinha, proximaColuna)) {
+            direcaoLinha = 0;
+            direcaoColuna = 0;
+        }
+
+        // Consulta os objetos que estão na nova posição do jogador.
         List<Coisa> coisasNaPosicao =
                 mapa.oQueTem(novaLinha, novaColuna);
 
@@ -276,7 +275,6 @@ public class TelaJogo implements Tela {
             if (coisa instanceof Coletavel) {
 
                 if (mapa.remover(coisa)) {
-
                     gerenciador.adicionarPontos(10);
 
                     System.out.println(
@@ -297,9 +295,7 @@ public class TelaJogo implements Tela {
                 );
 
                 if (gerenciador.getVidas() <= 0) {
-
                     encerrarPartida();
-
                     return false;
                 }
             }
@@ -308,11 +304,9 @@ public class TelaJogo implements Tela {
             else if (coisa instanceof Saida) {
 
                 if (mapa.pontosRestantes() > 0) {
-
                     System.out.println(
                             "Você ainda precisa coletar todos os itens!"
                     );
-
                     continue;
                 }
 
@@ -326,16 +320,13 @@ public class TelaJogo implements Tela {
                 int proximaFase = numeroFase + 1;
 
                 if (proximaFase <= GerenciadorPartida.TOTAL_FASES) {
-
                     GamePanel.carregarFase(
                             largura,
                             altura,
                             proximaFase,
                             gerenciador
                     );
-
                 } else {
-
                     GamePanel.carregarTela(
                             new TelaMenu(largura, altura)
                     );
@@ -382,7 +373,7 @@ public class TelaJogo implements Tela {
     @Override
     public void desenhar(Graphics2D g2d) {
 
-        // Desenha fundo.
+        // Desenha o cenário de fundo.
         EstiloVisual.desenharFundo(
                 g2d,
                 largura,
@@ -391,77 +382,91 @@ public class TelaJogo implements Tela {
 
         if (mapa != null) {
 
-
-
-            // 1. Desenha as sombras das paredes.
-            g2d.setColor(Cores.PAREDE_SOMBRA);
-
-            for (int linha = 0; linha < mapa.getLinhas(); linha++) {
-                for (int coluna = 0; coluna < mapa.getColunas(); coluna++) {
-
-                    if (mapa.ehParede(linha, coluna)) {
-
-                        int x = OFFSET_X + (coluna * TAMANHO_CELULA);
-                        int y = OFFSET_Y + (linha * TAMANHO_CELULA);
-
-                        // Sombra deslocada para baixo e para a direita.
-                        g2d.fillRoundRect(
-                                x + 2,
-                                y + 3,
-                                TAMANHO_CELULA,
-                                TAMANHO_CELULA,
-                                8,
-                                8
-                        );
-                    }
-                }
-            }
-
-            // 2. Desenha o preenchimento e o contorno das paredes.
-            g2d.setStroke(new BasicStroke(1.2f));
-
-            for (int linha = 0; linha < mapa.getLinhas(); linha++) {
-                for (int coluna = 0; coluna < mapa.getColunas(); coluna++) {
-
-                    if (mapa.ehParede(linha, coluna)) {
-
-                        int x = OFFSET_X + (coluna * TAMANHO_CELULA);
-                        int y = OFFSET_Y + (linha * TAMANHO_CELULA);
-
-                        // Preenchimento azul-petróleo.
-                        g2d.setColor(Cores.PAREDE_CLARA);
-
-                        g2d.fillRoundRect(
-                                x,
-                                y,
-                                TAMANHO_CELULA,
-                                TAMANHO_CELULA,
-                                8,
-                                8
-                        );
-
-                        // Contorno ciano.
-                        g2d.setColor(Cores.PAREDE_BORDA);
-
-                        g2d.drawRoundRect(
-                                x + 1,
-                                y + 1,
-                                TAMANHO_CELULA - 2,
-                                TAMANHO_CELULA - 2,
-                                8,
-                                8
-                        );
-                    }
-                }
-            }
-
-
-            // 2. Desenha objetos e itens.
-            Graphics2D gMapa =
-                    (Graphics2D) g2d.create();
+            // Cria uma cópia do contexto gráfico para desenhar as paredes.
+            Graphics2D gParedes = (Graphics2D) g2d.create();
 
             try {
+                gParedes.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
 
+                // 1. Desenha as sombras das paredes.
+                gParedes.setColor(Cores.PAREDE_SOMBRA);
+
+                for (int linha = 0; linha < mapa.getLinhas(); linha++) {
+                    for (int coluna = 0; coluna < mapa.getColunas(); coluna++) {
+
+                        if (mapa.ehParede(linha, coluna)) {
+                            int x = OFFSET_X + coluna * TAMANHO_CELULA;
+                            int y = OFFSET_Y + linha * TAMANHO_CELULA;
+
+                            gParedes.fillRoundRect(
+                                    x + 2,
+                                    y + 3,
+                                    TAMANHO_CELULA,
+                                    TAMANHO_CELULA,
+                                    8,
+                                    8
+                            );
+                        }
+                    }
+                }
+
+                // 2. Desenha o preenchimento azul-petróleo das paredes.
+                gParedes.setColor(Cores.PAREDE_CLARA);
+
+                for (int linha = 0; linha < mapa.getLinhas(); linha++) {
+                    for (int coluna = 0; coluna < mapa.getColunas(); coluna++) {
+
+                        if (mapa.ehParede(linha, coluna)) {
+                            int x = OFFSET_X + coluna * TAMANHO_CELULA;
+                            int y = OFFSET_Y + linha * TAMANHO_CELULA;
+
+                            gParedes.fillRoundRect(
+                                    x,
+                                    y,
+                                    TAMANHO_CELULA,
+                                    TAMANHO_CELULA,
+                                    8,
+                                    8
+                            );
+                        }
+                    }
+                }
+
+                // 3. Desenha o contorno ciano das paredes.
+                gParedes.setColor(Cores.PAREDE_BORDA);
+                gParedes.setStroke(new BasicStroke(1.2f));
+
+                for (int linha = 0; linha < mapa.getLinhas(); linha++) {
+                    for (int coluna = 0; coluna < mapa.getColunas(); coluna++) {
+
+                        if (mapa.ehParede(linha, coluna)) {
+                            int x = OFFSET_X + coluna * TAMANHO_CELULA;
+                            int y = OFFSET_Y + linha * TAMANHO_CELULA;
+
+                            gParedes.drawRoundRect(
+                                    x + 1,
+                                    y + 1,
+                                    TAMANHO_CELULA - 2,
+                                    TAMANHO_CELULA - 2,
+                                    8,
+                                    8
+                            );
+                        }
+                    }
+                }
+
+            } finally {
+                gParedes.dispose();
+            }
+
+            // 4. Desenha os objetos e itens do mapa.
+            Graphics2D gMapa = (Graphics2D) g2d.create();
+
+            try {
+                // As entidades usam coordenadas relativas à grade do mapa.
                 gMapa.translate(OFFSET_X, OFFSET_Y);
 
                 List<Coisa> coisas = mapa.getCoisas();
@@ -474,30 +479,74 @@ public class TelaJogo implements Tela {
                 gMapa.dispose();
             }
 
-            // 3. Desenha jogador (pisca enquanto está invulnerável).
-                        boolean piscando = framesInvulnerabilidade > 0
-                                        && (framesInvulnerabilidade / 6) % 2 == 0;
+            // 5. Desenha o personagem (pisca durante a invulnerabilidade).
+            boolean piscando = framesInvulnerabilidade > 0
+                    && (framesInvulnerabilidade / 6) % 2 == 0;
 
-                                if (posicaoJogador != null && !piscando) {
+            if (posicaoJogador != null && !piscando) {
 
-                int px = OFFSET_X +
-                        (posicaoJogador.coluna() * TAMANHO_CELULA);
+                int px = OFFSET_X
+                        + posicaoJogador.coluna() * TAMANHO_CELULA;
 
-                int py = OFFSET_Y +
-                        (posicaoJogador.linha() * TAMANHO_CELULA);
+                int py = OFFSET_Y
+                        + posicaoJogador.linha() * TAMANHO_CELULA;
 
-                g2d.setColor(Cores.JOGADOR);
+                // Área de desenho do personagem: 24x24 pixels.
+                int x = px + 4;
+                int y = py + 4;
 
-                g2d.fillOval(
-                        px + 4,
-                        py + 4,
-                        TAMANHO_CELULA - 8,
-                        TAMANHO_CELULA - 8
-                );
+                Graphics2D robo = (Graphics2D) g2d.create();
+
+                try {
+                    // Suaviza os cantos e os detalhes.
+                    robo.setRenderingHint(
+                            RenderingHints.KEY_ANTIALIASING,
+                            RenderingHints.VALUE_ANTIALIAS_ON
+                    );
+
+                    // 1. Capacete externo preto.
+                    robo.setColor(Cores.JOGADOR_CONTORNO);
+                    robo.fillRoundRect(x + 1, y + 1, 22, 22, 8, 8);
+
+                    // 2. Parte branca do personagem.
+                    robo.setColor(Cores.JOGADOR_BRANCO);
+                    robo.fillRoundRect(x + 4, y + 3, 16, 18, 6, 6);
+
+                    // 3. Parte superior preta do capacete.
+                    robo.setColor(Cores.JOGADOR_CONTORNO);
+                    robo.fillRoundRect(x + 4, y + 3, 16, 6, 5, 5);
+
+                    // 4. Pequenas listras brancas.
+                    robo.setColor(Cores.JOGADOR_BRANCO);
+                    robo.fillRect(x + 7, y + 4, 2, 4);
+                    robo.fillRect(x + 11, y + 4, 2, 4);
+                    robo.fillRect(x + 15, y + 4, 2, 4);
+
+                    // 5. Visor luminoso ciano.
+                    robo.setColor(Cores.JOGADOR);
+                    robo.fillRoundRect(x + 5, y + 10, 14, 7, 4, 4);
+
+                    // 6. Detalhes brancos do visor.
+                    robo.setColor(Cores.JOGADOR_BRANCO);
+                    robo.fillOval(x + 8, y + 12, 2, 2);
+                    robo.fillOval(x + 14, y + 12, 2, 2);
+
+                    // 7. Parte inferior branca do personagem.
+                    robo.setColor(Cores.JOGADOR_BRANCO);
+                    robo.fillRoundRect(x + 7, y + 18, 10, 3, 2, 2);
+
+                    // 8. Contorno luminoso ciano.
+                    robo.setColor(Cores.JOGADOR);
+                    robo.setStroke(new BasicStroke(1.3f));
+                    robo.drawRoundRect(x + 1, y + 1, 22, 22, 8, 8);
+
+                } finally {
+                    robo.dispose();
+                }
             }
         }
 
-        // Atualiza e desenha HUD.
+        // Atualiza e desenha o HUD.
         painel.atualizar(
                 gerenciador.getPontos(),
                 gerenciador.getVidas(),
@@ -506,7 +555,7 @@ public class TelaJogo implements Tela {
 
         painel.desenhar(g2d);
 
-        // Desenha pausa.
+        // Desenha o menu de pausa.
         if (pausada) {
             telaPausa.desenhar(g2d);
         }
