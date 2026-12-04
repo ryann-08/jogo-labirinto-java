@@ -1,392 +1,321 @@
-🎮 Labirinto SP — Jogo de Labirinto em Java
+# 🎮 Labirinto SP
 
-Projeto acadêmico desenvolvido em equipe utilizando Java 21, com interface gráfica construída através das bibliotecas Java Swing e AWT.
+> Jogo de labirinto em **Java 21** com interface gráfica em **Swing/AWT**, inspirado em *Tomb of the Mask*.
 
-O Labirinto SP é um jogo no qual o jogador precisa explorar diferentes labirintos, coletar itens, evitar obstáculos e inimigos e encontrar a saída para avançar entre as fases.
+Projeto desenvolvido em equipe como trabalho final da disciplina de **Algoritmos e Lógica de Programação**.
 
-O projeto foi desenvolvido aplicando conceitos de Programação Orientada a Objetos (POO), como encapsulamento, herança, abstração, polimorfismo e interfaces, além da utilização do padrão de projeto Factory.
-
----
-
-📌 Funcionalidades
-
-- Menu principal com opções para jogar, selecionar fases, acessar configurações e sair.
-- Cinco fases com mapas e dificuldades diferentes.
-- Sistema de seleção e desbloqueio progressivo das fases.
-- Movimentação do personagem pelas setas do teclado ou pelas teclas WASD.
-- Mecânica de movimentação contínua até encontrar uma parede ou o limite do mapa.
-- Coleta de itens e sistema de pontuação.
-- Obstáculos representados por espinhos.
-- Inimigos com movimentação horizontal e comportamento de patrulhamento.
-- Sistema de três vidas.
-- Colisões com elementos perigosos.
-- Invulnerabilidade temporária após colisões com inimigos.
-- Tela de Game Over.
-- Menu de pausa com opções para continuar, reiniciar a fase ou voltar ao menu.
-- Painel de informações com fase atual, pontuação e vidas.
-- Interface gráfica personalizada com temática noturna de São Paulo.
-
-Objetivo do jogo: coletar todos os itens disponíveis no labirinto, evitar os perigos e alcançar a saída para concluir cada fase.
+Em cada fase, o jogador desliza por um labirinto, coleta todos os itens, desvia de espinhos e inimigos e chega ao portal de saída para avançar.
 
 ---
 
-🛠️ Tecnologias utilizadas
+## 📑 Índice
 
-Tecnologia| Utilização
-Java 21| Linguagem principal do projeto.
-Java Swing| Criação da janela e componentes gráficos.
-Java AWT| Desenho de elementos, formas geométricas e tratamento de eventos.
-Maven| Gerenciamento da estrutura e compilação do projeto.
-IntelliJ IDEA| Ambiente de desenvolvimento.
-
-O projeto utiliza as bibliotecas padrão do Java Swing e AWT, sem dependências externas declaradas no "pom.xml".
-
----
-
-⚙️ Requisitos para execução
-
-Para executar o projeto, é necessário possuir:
-
-- JDK 21 instalado.
-- Maven instalado para executar a compilação pelo terminal.
-- IntelliJ IDEA ou outra IDE compatível com projetos Java (opcional).
+1. [Equipe](#-equipe)
+2. [Inspiração](#️-inspiração)
+3. [Funcionalidades](#-funcionalidades)
+4. [Como executar (passo a passo)](#-como-executar-passo-a-passo)
+5. [Como jogar (passo a passo)](#-como-jogar-passo-a-passo)
+6. [Controles](#-controles)
+7. [Fases](#️-fases)
+8. [Tecnologias](#️-tecnologias)
+9. [Arquitetura](#️-arquitetura)
+10. [Conceitos de POO aplicados](#-conceitos-de-poo-aplicados)
+11. [Limitações da versão atual](#️-limitações-da-versão-atual)
+12. [Ideias para o futuro](#-ideias-para-o-futuro)
 
 ---
 
-🚀 Como executar o projeto
+## 👥 Equipe
 
-1. Clonar o repositório
+| Integrante |
+|------------|
+| Ryan |
+| Matheus| 
+| Filipe |
+| Maicon |
 
-No terminal, execute:
+---
 
+## 🕹️ Inspiração
+
+O jogo é inspirado em **Tomb of the Mask**, em que o personagem **não anda passo a passo**: ao escolher uma direção, ele desliza até bater em uma parede. Essa mecânica de deslize é o centro do Labirinto SP e transforma cada mapa em um quebra-cabeça de planejamento de trajeto.
+
+Além da mecânica, criamos a nossa própria identidade visual: um cenário noturno inspirado em **São Paulo**, com paredes em azul-petróleo e contorno ciano, itens em forma de núcleos de energia e um portal de saída dourado.
+
+---
+
+## 📌 Funcionalidades
+
+- Menu principal com **Jogar**, **Fases**, **Configurações** e **Sair**
+- **5 fases** com mapas e dificuldades diferentes
+- Seleção de fases com **desbloqueio progressivo**
+- Movimentação por **setas** ou **WASD**, com deslize até a parede
+- Coleta de itens com **sistema de pontuação**
+- **Espinhos** que causam dano
+- **Inimigos patrulheiros** com movimento horizontal
+- **3 vidas** por tentativa
+- **Invulnerabilidade temporária** (cerca de 1,5 s, com o personagem piscando) após ser atingido
+- Tela de **Game Over**
+- **Menu de pausa**: continuar, reiniciar a fase ou voltar ao menu
+- **HUD** com fase atual, pontuação e vidas
+
+**🎯 Objetivo:** coletar todos os itens do labirinto, evitar os perigos e alcançar a saída. A saída só conclui a fase depois que todos os itens foram coletados.
+
+---
+
+## 🚀 Como executar (passo a passo)
+
+### Passo 1 — Instalar os requisitos
+
+| Requisito | Obrigatório? | Como conferir |
+|-----------|:------------:|---------------|
+| **JDK 21** | Sim | `java -version` |
+| **Maven** | Sim, para rodar pelo terminal | `mvn -version` |
+| **IntelliJ IDEA** | Não (opcional) | — |
+
+O comando `java -version` deve mostrar a versão **21**. Se aparecer uma versão mais antiga, instale o JDK 21 antes de continuar.
+
+### Passo 2 — Baixar o projeto
+
+```bash
 git clone URL_DO_REPOSITORIO
+cd NOME_DA_PASTA_DO_PROJETO
+```
 
-Entre na pasta principal do projeto, onde está localizado o arquivo "pom.xml".
+> Entre na pasta onde está o arquivo `pom.xml`.
 
-2. Abrir no IntelliJ IDEA
+Se preferir, clique em **Code → Download ZIP** aqui no GitHub, extraia o arquivo e abra um terminal dentro da pasta extraída.
 
-1. Abra o IntelliJ IDEA.
-2. Selecione a opção Open.
-3. Escolha a pasta principal do projeto, que contém o "pom.xml".
-4. Configure o Project SDK para Java 21.
-5. Aguarde o IntelliJ reconhecer e importar as configurações do Maven.
+### Passo 3 — Escolher como executar
 
-3. Executar o jogo
+#### Opção A: pelo terminal
 
-Acesse o arquivo:
+1. Compile o projeto:
+   ```bash
+   mvn clean package
+   ```
+2. Execute o jogo:
+   ```bash
+   java -cp target/classes org.example.JanelaPrincipal
+   ```
 
-src/main/java/org/example/JanelaPrincipal.java
+#### Opção B: pelo IntelliJ IDEA
 
-Execute o método "main()" da classe "JanelaPrincipal".
+1. Abra o IntelliJ IDEA e clique em **Open**.
+2. Selecione a pasta que contém o `pom.xml`.
+3. Configure o **Project SDK** para **Java 21** (`File → Project Structure → Project`).
+4. Aguarde o IntelliJ importar o Maven.
+5. Abra o arquivo `src/main/java/org/example/JanelaPrincipal.java`.
+6. Clique no ícone verde de ▶️ ao lado do método `main()` e escolha **Run**.
 
-Essa é a classe responsável por inicializar a aplicação, criar a janela principal e iniciar o funcionamento do jogo.
+### Passo 4 — Jogar
 
-Executar pelo terminal
+A janela do jogo (760×560) abre no **menu principal**. Siga para a próxima seção.
 
-Na pasta que contém o "pom.xml", utilize:
+### Problemas comuns
 
-mvn clean package
-
-Depois da compilação, execute:
-
-java -cp target/classes org.example.JanelaPrincipal
-
----
-
-🎮 Controles
-
-Tecla| Ação
-↑ ou W| Movimentar para cima.
-↓ ou S| Movimentar para baixo.
-← ou A| Movimentar para a esquerda.
-→ ou D| Movimentar para a direita.
-P| Pausar ou continuar a partida.
-↑ ou W (pausa)| Selecionar opção anterior.
-↓ ou S (pausa)| Selecionar próxima opção.
-ENTER (pausa)| Confirmar opção selecionada.
-ESC (durante a fase)| Voltar ao menu principal.
-R (Game Over)| Tentar novamente.
-ESC (Game Over)| Voltar ao menu principal.
-
-Mecânica de movimentação:
-
-O jogador utiliza um sistema de deslize. Após escolher uma direção, o personagem continua se movimentando até encontrar uma parede ou o limite do labirinto.
-
-Durante esse movimento, novas direções são ignoradas até que o personagem pare.
+| Problema | Solução |
+|----------|---------|
+| `release version 21 not supported` | O Maven está usando um JDK mais antigo. Instale o JDK 21 e confira com `java -version`. |
+| `mvn: command not found` | O Maven não está instalado ou não está no PATH. Instale-o ou use o IntelliJ (Opção B). |
+| `Could not find or load main class` | Rode o comando de execução na pasta do `pom.xml`, depois de `mvn clean package`. |
 
 ---
 
-🗺️ Sistema de fases e mapas
+## 🎮 Como jogar (passo a passo)
 
-O jogo possui cinco fases, armazenadas em arquivos de texto (".txt").
-
-Os arquivos ficam localizados em:
-
-src/main/resources/fases/
-
-Cada arquivo representa um labirinto através de uma matriz de caracteres.
-
-As fases incluídas possuem 15 linhas e 20 colunas.
-
-Legenda dos símbolos
-
-Símbolo| Significado
-"#"| Parede.
-Espaço| Caminho livre.
-"J"| Posição inicial do jogador.
-"."| Item coletável.
-"^"| Espinho.
-"I"| Inimigo patrulheiro.
-"S"| Saída da fase.
-
-Funcionamento do carregamento
-
-O carregamento das fases acontece através da classe "CarregadorDeFase".
-
-Ela lê o arquivo de texto, interpreta cada caractere e identifica os elementos presentes no labirinto.
-
-As paredes são armazenadas em uma matriz de valores booleanos, enquanto os demais elementos são criados como objetos Java através da fábrica de entidades.
-
-Antes de construir o mapa, o carregador também verifica se o arquivo possui uma estrutura válida, incluindo:
-
-- Linhas com a mesma quantidade de colunas.
-- Símbolos permitidos.
-- Exatamente uma posição inicial do jogador.
-- Exatamente uma saída.
-
-Após a leitura e validação, o resultado é um objeto "Mapa", que será utilizado durante a execução da fase.
-
-Progressão das fases
-
-O jogador começa com a primeira fase desbloqueada.
-
-Para avançar, precisa coletar todos os itens disponíveis e alcançar a saída.
-
-Ao concluir uma fase, o sistema registra sua pontuação e desbloqueia a próxima, seguindo a progressão até a quinta fase.
+1. No menu principal, escolha **Jogar** (ou **Fases**, para escolher uma fase desbloqueada).
+2. Aperte uma direção (`↑ ↓ ← →` ou `W A S D`): o personagem **desliza** até bater em uma parede.
+3. Planeje o trajeto: enquanto ele desliza, não dá para trocar de direção.
+4. Passe sobre os **itens** (núcleos de energia alaranjados) para coletá-los e ganhar pontos.
+5. Desvie dos **espinhos** e dos **inimigos** em vermelho. Cada contato tira uma vida, e você tem **3**.
+6. Depois de coletar **todos os itens**, vá até o **portal de saída**.
+7. Ao concluir a fase, a pontuação é registrada e a **próxima fase é desbloqueada**.
+8. Se as vidas acabarem, aparece o **Game Over**: aperte `R` para tentar de novo.
 
 ---
 
-🏗️ Arquitetura e organização do projeto
+## 🎮 Controles
 
-O código foi dividido em pacotes para separar responsabilidades e facilitar a manutenção, compreensão e evolução do sistema.
+| Tecla | Ação |
+|-------|------|
+| `↑` / `W` | Mover para cima |
+| `↓` / `S` | Mover para baixo |
+| `←` / `A` | Mover para a esquerda |
+| `→` / `D` | Mover para a direita |
+| `P` | Pausar / continuar |
+| `↑` `↓` / `W` `S` (na pausa) | Navegar pelas opções |
+| `ENTER` (na pausa) | Confirmar opção |
+| `ESC` | Voltar ao menu principal |
+| `R` (no Game Over) | Tentar novamente |
 
-Estrutura de diretórios
-
-jogo-labirinto-java/
-│
-├── pom.xml
-│
-└── src/
-    └── main/
-        │
-        ├── java/
-        │   └── org/example/
-        │       │
-        │       ├── JanelaPrincipal.java
-        │       │
-        │       ├── jogo/
-        │       │   ├── GamePanel.java
-        │       │   └── GerenciadorPartida.java
-        │       │
-        │       ├── telas/
-        │       │   ├── Tela.java
-        │       │   ├── TelaMenu.java
-        │       │   ├── TelaFases.java
-        │       │   ├── TelaConfiguracoes.java
-        │       │   ├── TelaJogo.java
-        │       │   └── TelaPausa.java
-        │       │
-        │       ├── mapa/
-        │       │   ├── CarregadorDeFase.java
-        │       │   ├── Mapa.java
-        │       │   └── Posicao.java
-        │       │
-        │       ├── entidades/
-        │       │   ├── Coisa.java
-        │       │   ├── Ponto.java
-        │       │   ├── Espinho.java
-        │       │   ├── Inimigo.java
-        │       │   ├── InimigoPatrulha.java
-        │       │   ├── Saida.java
-        │       │   │
-        │       │   └── comportamento/
-        │       │       ├── Atualizavel.java
-        │       │       ├── Coletavel.java
-        │       │       └── Perigoso.java
-        │       │
-        │       ├── fabrica/
-        │       │   ├── FabricaDeCoisas.java
-        │       │   └── FabricaDeCoisasPadrao.java
-        │       │
-        │       └── visual/
-        │           ├── Cores.java
-        │           ├── EstiloVisual.java
-        │           ├── Imagens.java
-        │           └── Painel.java
-        │
-        └── resources/
-            ├── fases/
-            │   ├── fase1.txt
-            │   ├── fase2.txt
-            │   ├── fase3.txt
-            │   ├── fase4.txt
-            │   └── fase5.txt
-            │
-            └── imagens/
-                └── fundo_sp.jpg
-
-Responsabilidades dos pacotes
-
-"jogo" — Controle da execução e gerenciamento da partida
-
-Contém as classes responsáveis pela coordenação do funcionamento do jogo.
-
-- "GamePanel": controla a tela atual, recebe eventos de teclado e mouse e executa o ciclo de atualização e desenho (Game Loop).
-- "GerenciadorPartida": administra vidas, pontuação, histórico em memória e desbloqueio das fases.
-
-"telas" — Interfaces e interação com o jogador
-
-Contém as classes responsáveis pelas diferentes telas da aplicação.
-
-- "Tela": interface que define o contrato das telas principais.
-- "TelaMenu": apresenta o menu inicial.
-- "TelaFases": apresenta as fases disponíveis e bloqueadas.
-- "TelaConfiguracoes": controla as opções visuais de configuração.
-- "TelaJogo": controla a execução da fase, movimentação, coleta, colisões e condições de conclusão.
-- "TelaPausa": representa o menu de pausa exibido sobre a partida.
-
-"mapa" — Construção e representação dos labirintos
-
-Responsável por interpretar os arquivos de fase e armazenar as informações dos mapas.
-
-- "CarregadorDeFase": lê e valida os arquivos ".txt".
-- "Mapa": armazena as paredes e as entidades da fase, além de oferecer métodos para consultar e remover objetos.
-- "Posicao": representa as coordenadas de linha e coluna utilizadas pelo jogador e pelo mapa.
-
-"entidades" — Elementos presentes no jogo
-
-Representa os objetos que existem dentro do labirinto.
-
-- "Coisa": classe abstrata que fornece uma estrutura comum para as entidades.
-- "Ponto": representa os itens coletáveis.
-- "Espinho": representa obstáculos que causam dano.
-- "Inimigo": classe abstrata que define características comuns aos inimigos.
-- "InimigoPatrulha": implementa o comportamento de movimentação horizontal.
-- "Saida": representa visualmente o portal de conclusão da fase.
-
-"entidades.comportamento" — Contratos de comportamento
-
-Define interfaces que identificam características e comportamentos das entidades.
-
-- "Atualizavel": define objetos que precisam ser atualizados durante a execução.
-- "Coletavel": identifica objetos que podem ser coletados.
-- "Perigoso": define objetos que causam dano e informam a quantidade de dano.
-
-"fabrica" — Criação das entidades
-
-Implementa o padrão de projeto Factory.
-
-- "FabricaDeCoisas": interface que define o contrato de criação dos objetos.
-- "FabricaDeCoisasPadrao": transforma os símbolos dos arquivos das fases nas respectivas entidades Java.
-
-"visual" — Identidade visual e elementos gráficos
-
-Centraliza recursos utilizados na representação visual do jogo.
-
-- "Cores": concentra a paleta de cores da aplicação.
-- "EstiloVisual": reúne métodos reutilizáveis para desenhar botões, ícones, fundos e elementos gráficos.
-- "Imagens": carrega e armazena imagens utilizadas pelo jogo.
-- "Painel": desenha o HUD, apresentando fase, pontuação e vidas.
-
-A classe "JanelaPrincipal", localizada diretamente em "org.example", é responsável por inicializar a janela e iniciar a aplicação.
+> **Mecânica de deslize:** depois de escolher a direção, o personagem continua até encontrar uma parede. Novas direções são ignoradas até ele parar.
 
 ---
 
-🎨 Identidade visual
+## 🗺️ Fases
 
-O projeto utiliza uma identidade visual inspirada em uma metrópole durante a noite, com destaque para a cidade de São Paulo.
+As fases ficam em `src/main/resources/fases/` (`fase1.txt` a `fase5.txt`). Cada uma é uma matriz de caracteres de **15 linhas × 20 colunas**, então dá para criar novos mapas só editando um arquivo de texto.
 
-O cenário utiliza uma imagem de fundo própria, acompanhada de elementos gráficos personalizados.
+| Símbolo | Significado |
+|:-------:|-------------|
+| `#` | Parede |
+| ` ` (espaço) | Caminho livre |
+| `J` | Posição inicial do jogador |
+| `.` | Item coletável |
+| `^` | Espinho |
+| `I` | Inimigo patrulheiro |
+| `S` | Saída da fase |
 
-Entre os principais elementos visuais estão:
+**Exemplo (fase 1):**
 
-- Paredes com preenchimento azul-petróleo, contorno ciano e efeito de sombra.
-- Personagem personalizado com detalhes em preto e branco e visor ciano.
-- Itens coletáveis com aparência de núcleos de energia, preenchimento alaranjado, contorno escuro e brilho.
-- Espinhos e inimigos destacados por tons avermelhados.
-- Portal de saída com moldura dourada e detalhes em tons de lilás.
-- Menu principal com botões personalizados, ícones e efeitos de destaque.
-- Painel de informações com corações representando as vidas e pontuação da partida.
+```
+####################
+#               #  #
+#            .     #
+#S#  #  ^^   # #.  #
+##.   # ##    ^   ##
+##.         .      #
+#   .  #   I# #    #
+#        #         #
+#   .      # ##    #
+##    #     #  .  ##
+#  #   .  .    .   #
+#        #         #
+##  ##   .     J   #
+#    #  #    .     #
+####################
+```
 
-A personalização das cores é centralizada principalmente na classe "Cores.java", permitindo alterar a aparência dos elementos sem precisar modificar toda a lógica do jogo.
+### Validação dos mapas
 
----
+Antes de montar o mapa, o `CarregadorDeFase` valida o arquivo:
 
-🧠 Conceitos de Programação Orientada a Objetos
+- todas as linhas têm o mesmo número de colunas;
+- só existem símbolos permitidos;
+- há **exatamente um** `J` (jogador);
+- há **exatamente uma** `S` (saída).
 
-Durante o desenvolvimento, foram aplicados conceitos fundamentais da Programação Orientada a Objetos.
+### Como criar uma nova fase
 
-Encapsulamento
-
-Utilizado para proteger os atributos das classes e controlar o acesso às informações através de métodos específicos.
-
-Herança
-
-Permite reutilizar características de classes existentes.
-
-Exemplo: "Ponto", "Espinho", "Saida" e "Inimigo" herdam de "Coisa", enquanto "InimigoPatrulha" herda de "Inimigo".
-
-Abstração
-
-Utilizada através de classes abstratas, como "Coisa" e "Inimigo", que estabelecem estruturas comuns para classes mais específicas.
-
-Polimorfismo
-
-Permite trabalhar com diferentes tipos de entidades através de uma referência comum, como "Coisa", executando a implementação específica de cada objeto.
-
-Interfaces
-
-Utilizadas para definir contratos de comportamento, como "Atualizavel", "Coletavel" e "Perigoso".
-
-Padrão Factory
-
-Utilizado para centralizar a criação das entidades de acordo com os símbolos encontrados nos arquivos de fase.
-
----
-
-🔄 Funcionamento geral do sistema
-
-O funcionamento do jogo segue uma sequência de comunicação entre as classes:
-
-1. "JanelaPrincipal" inicializa a janela da aplicação.
-2. "GamePanel" é criado e inicia o ciclo de atualização e desenho.
-3. "TelaMenu" apresenta as opções iniciais.
-4. "TelaFases" permite selecionar uma fase desbloqueada.
-5. "TelaJogo" solicita o carregamento do arquivo correspondente.
-6. "CarregadorDeFase" interpreta e valida o arquivo do labirinto.
-7. "FabricaDeCoisasPadrao" cria as entidades de acordo com os símbolos encontrados.
-8. "Mapa" armazena as paredes, os objetos e a posição inicial.
-9. "TelaJogo" controla a movimentação, atualização dos inimigos, colisões, coleta de itens e conclusão da fase.
-10. "GerenciadorPartida" atualiza vidas, pontuação e progresso.
-11. As classes do pacote "visual" representam graficamente as informações e os elementos do jogo.
+1. Copie um arquivo existente, por exemplo `fase1.txt`.
+2. Edite o desenho respeitando os símbolos da tabela acima.
+3. Confira se há um único `J` e uma única `S`.
 
 ---
 
-⚠️ Observações sobre a implementação atual
+## 🛠️ Tecnologias
 
-- As opções de som e música alteram seus estados visuais na tela de configurações, mas ainda não possuem integração com um sistema de reprodução de áudio.
-- A pontuação, as vidas, o histórico e o desbloqueio das fases são mantidos em memória durante a execução.
-- O progresso não é salvo em banco de dados ou arquivo. Ao encerrar o programa, os dados da sessão são perdidos.
-- O histórico de pontuação é armazenado internamente, mas não possui uma tela própria de consulta.
-- A posição e a movimentação do jogador são controladas pela "TelaJogo", utilizando a classe "Posicao". Não existe uma classe "Jogador" separada nesta versão.
+| Tecnologia | Uso |
+|------------|-----|
+| Java 21 | Linguagem principal |
+| Java Swing | Janela e componentes gráficos |
+| Java AWT | Desenho 2D e eventos de teclado/mouse |
+| Maven | Estrutura e compilação |
+| IntelliJ IDEA | Ambiente de desenvolvimento |
+
+Não há dependências externas: apenas as bibliotecas padrão do Java.
 
 ---
 
-👥 Projeto acadêmico
+## 🏗️ Arquitetura
 
-Projeto desenvolvido em equipe como atividade acadêmica, com o objetivo de aplicar conhecimentos de Java, Programação Orientada a Objetos, organização de projetos, desenvolvimento de interfaces gráficas e lógica de programação.
+O código é dividido em pacotes, cada um com uma responsabilidade:
 
-Projeto: Labirinto SP
-Linguagem: Java 21
-Interface gráfica: Java Swing e AWT
-Gerenciador de build: Maven
+```
+src/main/
+├── java/org/example/
+│   ├── JanelaPrincipal.java        # Ponto de entrada (main) e janela
+│   ├── jogo/                       # Game loop e controle da partida
+│   │   ├── GamePanel.java
+│   │   └── GerenciadorPartida.java
+│   ├── telas/                      # Telas do jogo
+│   │   ├── Tela.java
+│   │   ├── TelaMenu.java
+│   │   ├── TelaFases.java
+│   │   ├── TelaConfiguracoes.java
+│   │   ├── TelaJogo.java
+│   │   └── TelaPausa.java
+│   ├── mapa/                       # Leitura e representação dos labirintos
+│   │   ├── CarregadorDeFase.java
+│   │   ├── Mapa.java
+│   │   └── Posicao.java
+│   ├── entidades/                  # Objetos do labirinto
+│   │   ├── Coisa.java
+│   │   ├── Ponto.java
+│   │   ├── Espinho.java
+│   │   ├── Inimigo.java
+│   │   ├── InimigoPatrulha.java
+│   │   ├── Saida.java
+│   │   └── comportamento/          # Interfaces
+│   │       ├── Atualizavel.java
+│   │       ├── Coletavel.java
+│   │       └── Perigoso.java
+│   ├── fabrica/                    # Padrão Factory
+│   │   ├── FabricaDeCoisas.java
+│   │   └── FabricaDeCoisasPadrao.java
+│   └── visual/                     # Cores, estilos, imagens e HUD
+│       ├── Cores.java
+│       ├── EstiloVisual.java
+│       ├── Imagens.java
+│       └── Painel.java
+└── resources/
+    ├── fases/                      # fase1.txt ... fase5.txt
+    └── imagens/                    # fundo_sp.jpg
+```
+
+| Pacote | Responsabilidade |
+|--------|------------------|
+| `jogo` | `GamePanel` troca as telas, recebe os eventos e roda o game loop a **60 FPS**. `GerenciadorPartida` controla vidas, pontos, histórico e desbloqueio das fases. |
+| `telas` | Cada tela do jogo. A `TelaJogo` cuida da movimentação, coleta, colisões e conclusão da fase. |
+| `mapa` | `CarregadorDeFase` lê e valida os `.txt`; `Mapa` guarda paredes e entidades; `Posicao` representa linha e coluna. |
+| `entidades` | Objetos que existem no labirinto, mais as interfaces de comportamento. |
+| `fabrica` | `FabricaDeCoisasPadrao` converte cada símbolo do arquivo de fase na entidade correspondente. |
+| `visual` | Paleta de cores, métodos de desenho reutilizáveis, imagens e HUD. |
+
+### Fluxo do jogo
+
+1. `JanelaPrincipal` cria a janela e o `GamePanel`.
+2. O `GamePanel` inicia o game loop e abre a `TelaMenu`.
+3. A `TelaFases` mostra as fases desbloqueadas.
+4. A `TelaJogo` pede o carregamento da fase ao `CarregadorDeFase`.
+5. O carregador valida o arquivo e usa a `FabricaDeCoisasPadrao` para criar as entidades.
+6. O `Mapa` guarda o resultado, e a `TelaJogo` controla a partida.
+7. O `GerenciadorPartida` atualiza vidas, pontuação e progresso.
+
+---
+
+## 🧠 Conceitos de POO aplicados
+
+| Conceito | Onde aparece |
+|----------|--------------|
+| **Encapsulamento** | Atributos privados com acesso por métodos |
+| **Herança** | `Ponto`, `Espinho`, `Saida` e `Inimigo` herdam de `Coisa`; `InimigoPatrulha` herda de `Inimigo` |
+| **Abstração** | Classes abstratas `Coisa` e `Inimigo` |
+| **Polimorfismo** | O mapa trabalha com referências `Coisa`, e cada objeto executa o próprio comportamento |
+| **Interfaces** | `Atualizavel`, `Coletavel` e `Perigoso` |
+| **Factory** | `FabricaDeCoisas` / `FabricaDeCoisasPadrao` criam as entidades a partir dos símbolos |
+
+---
+
+## ⚠️ Limitações da versão atual
+
+- As opções de **som e música** mudam só na aparência da tela de configurações; ainda não há reprodução de áudio.
+- Pontuação, vidas, histórico e desbloqueios ficam **em memória**: ao fechar o jogo, o progresso é perdido.
+- O histórico de pontuação é armazenado, mas ainda não tem tela própria.
+- Não existe uma classe `Jogador`; a posição do personagem é controlada pela `TelaJogo` com a classe `Posicao`.
+
+---
+
+## 💡 Ideias para o futuro
+
+- Implementar som e música
+- Salvar progresso em arquivo
+- Criar tela de histórico de pontuações
+- Adicionar novos tipos de inimigos e mais fases
+
+---
+
+## 📚 Projeto acadêmico
+
+Trabalho da disciplina de **Algoritmos e Lógica de Programação**, desenvolvido por **Ryan, Matheus Filipe e Maicon**, com o objetivo de aplicar Java, Programação Orientada a Objetos, interfaces gráficas e lógica de programação em um projeto completo.
